@@ -11,7 +11,7 @@ const display = Cinzel({
 const body = EB_Garamond({ subsets: ['latin'], variable: '--font-bookclub-body' })
 
 export const metadata: Metadata = {
-  title: "Shy's Book Club",
+  title: 'EBT Big Book Club',
   description: 'Our monthly book club: what we read, the slides, call recaps, ratings and comments.',
 }
 

@@ -226,10 +226,10 @@ export default function WelcomeAndJoin({ picks }: { picks: WheelPick[] }) {
       </div>
 
       {showing === 'welcome' ? (
-        <Overlay onClose={close} label="Welcome to Shy's Book Club">
+        <Overlay onClose={close} label="Welcome to EBT Big Book Club">
           <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a2424]">Hi there 👋</div>
           <h2 className="font-display mt-2 pr-8 text-3xl font-semibold leading-tight sm:text-4xl">
-            Welcome to Shy&rsquo;s Book Club!
+            Welcome to EBT Big Book Club!
           </h2>
           <p className="mt-2 text-[#7a6347]">Here&rsquo;s how it works:</p>
 

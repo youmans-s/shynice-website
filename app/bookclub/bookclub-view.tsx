@@ -3,6 +3,7 @@ import MonthCard, { Cover } from './month-card'
 import RsvpList from './rsvp'
 import SpinWheel from './spin-wheel'
 import WelcomeAndJoin from './welcome'
+import Logo from './logo'
 
 function NextMeeting({ book }: { book: BookView | null }) {
   if (!book || !book.meeting_at) {
@@ -102,14 +103,19 @@ export default function BookclubView({
       <div className="rounded-[26px] gilded p-[3px] shadow-lg sm:rounded-[34px]">
         <div className="parchment space-y-8 rounded-[24px] px-4 py-6 text-[#2a1d15] sm:space-y-12 sm:rounded-[32px] sm:p-10">
           {/* Header */}
-          <header className="flex flex-col gap-6 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
+          <header className="text-center sm:text-left">
             <div>
-              <div className="font-display text-[11px] font-semibold uppercase tracking-[0.35em] text-[#8a6a2b] sm:text-xs">
-                ✦ A gathering of readers ✦
+              <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+                <Logo className="h-28 w-28 shrink-0 drop-shadow-[0_10px_18px_rgba(40,20,5,0.45)] sm:h-32 sm:w-32" />
+                <div>
+                  <div className="font-display text-[11px] font-semibold uppercase tracking-[0.35em] text-[#8a6a2b] sm:text-xs">
+                    ✦ A gathering of readers ✦
+                  </div>
+                  <h1 className="font-display mt-2 text-[2.4rem] font-bold leading-[1.05] text-[#3a1410] sm:text-5xl lg:text-[3.25rem]">
+                    EBT Big Book Club
+                  </h1>
+                </div>
               </div>
-              <h1 className="font-display mt-3 text-[2.6rem] font-bold leading-[1.05] text-[#3a1410] sm:text-6xl">
-                Shy&rsquo;s Book Club
-              </h1>
               <p className="mx-auto mt-3 max-w-md text-lg italic text-[#7a6347] sm:mx-0">
                 One book a month. Everyone adds a pick, the wheel decides, and we gather to talk it through.
               </p>
@@ -117,7 +123,7 @@ export default function BookclubView({
                 <WelcomeAndJoin picks={picks} />
               </div>
             </div>
-            <div className="flex justify-center gap-8 sm:justify-end">
+            <div className="mt-6 flex justify-center gap-8 whitespace-nowrap sm:justify-start">
               <div>
                   <div className="font-display text-3xl font-semibold text-[#3a1410]">{books.length}</div>
                   <div className="text-sm text-[#7a6347]">{books.length === 1 ? 'book so far' : 'books so far'}</div>
