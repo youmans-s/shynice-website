@@ -3,11 +3,10 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { commentDate, ratingSummary, type BookComment } from '@/lib/bookclub'
+import { commentDate, ratingSummary, rememberName, savedName, type BookComment } from '@/lib/bookclub'
 import Stars, { StarPicker } from './stars'
 import GifPicker, { gifsEnabled } from './gif-picker'
 
-const NAME_KEY = 'bookclub-name'
 const AVATAR_COLORS = ['bg-emerald-600', 'bg-pink-500', 'bg-amber-500', 'bg-sky-600', 'bg-violet-500', 'bg-rose-600']
 
 function avatarColor(name: string) {
@@ -43,13 +42,7 @@ export default function Discussion({
   function openForm() {
     setFormOpen(true)
     setThanks(false)
-    if (name) return
-    try {
-      const saved = localStorage.getItem(NAME_KEY)
-      if (saved) setName(saved)
-    } catch {
-      /* storage unavailable — fine */
-    }
+    if (!name) setName(savedName())
   }
 
   async function submit(e: React.FormEvent) {
@@ -75,11 +68,7 @@ export default function Discussion({
 
     if (insertError) return setError('Could not post that — please try again.')
 
-    try {
-      localStorage.setItem(NAME_KEY, n)
-    } catch {
-      /* ignore */
-    }
+    rememberName(n)
     setBody('')
     setRating(null)
     setGifUrl(null)

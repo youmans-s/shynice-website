@@ -35,7 +35,34 @@ export type WheelPick = {
   person: string
   title: string
   author: string | null
+  new_member?: boolean
   created_at: string
+}
+
+export type Rsvp = {
+  id: string
+  book_id: string
+  name: string
+  created_at: string
+}
+
+/** Name remembered on this device (shared by comments, RSVPs and new-member form). */
+export const NAME_KEY = 'bookclub-name'
+
+export function savedName() {
+  try {
+    return localStorage.getItem(NAME_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+export function rememberName(name: string) {
+  try {
+    localStorage.setItem(NAME_KEY, name)
+  } catch {
+    /* storage unavailable */
+  }
 }
 
 /** Book with its files already turned into public URLs (for the public page). */
@@ -44,7 +71,10 @@ export type BookView = Book & {
   slidesUrl: string | null
   notesUrl: string | null
   comments: BookComment[]
+  rsvps: Rsvp[]
 }
+
+export const WHEEL_COLORS = ['#047857', '#ec4899', '#f59e0b', '#0369a1', '#7c3aed', '#e11d48', '#10b981', '#f97316']
 
 /** Times are shown in the club's home time zone so everyone sees the same thing. */
 export const CLUB_TIME_ZONE = 'America/New_York'

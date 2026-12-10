@@ -137,3 +137,47 @@ select * from (values
   ('Brina',    'The Five People You Meet in Heaven',  'Mitch Albom')
 ) as v(person, title, author)
 where not exists (select 1 from public.bookclub_picks);
+
+-- =====================================================================
+-- Added: new members add their own book, and meeting RSVPs
+-- (safe to run again)
+-- =====================================================================
+
+-- New members can put one book on the wheel themselves
+alter table public.bookclub_picks add column if not exists new_member boolean not null default false;
+
+alter table public.bookclub_picks drop constraint if exists bookclub_picks_lengths;
+alter table public.bookclub_picks add constraint bookclub_picks_lengths check (
+  char_length(btrim(person)) between 1 and 40
+  and char_length(btrim(title)) between 1 and 200
+  and (author is null or char_length(author) <= 120)
+);
+
+drop policy if exists "bookclub picks public insert" on public.bookclub_picks;
+create policy "bookclub picks public insert" on public.bookclub_picks
+  for insert to anon, authenticated with check (true);
+
+-- "Are you coming?" list for each meeting
+create table if not exists public.bookclub_rsvps (
+  id         uuid primary key default gen_random_uuid(),
+  book_id    uuid not null references public.bookclub_books (id) on delete cascade,
+  name       text not null check (char_length(btrim(name)) between 1 and 40),
+  created_at timestamptz not null default now()
+);
+
+-- one entry per name per meeting
+create unique index if not exists bookclub_rsvps_unique_name
+  on public.bookclub_rsvps (book_id, lower(btrim(name)));
+
+alter table public.bookclub_rsvps enable row level security;
+
+drop policy if exists "bookclub rsvps readable" on public.bookclub_rsvps;
+drop policy if exists "bookclub rsvps insert" on public.bookclub_rsvps;
+drop policy if exists "bookclub rsvps admin delete" on public.bookclub_rsvps;
+
+create policy "bookclub rsvps readable" on public.bookclub_rsvps
+  for select to anon, authenticated using (true);
+create policy "bookclub rsvps insert" on public.bookclub_rsvps
+  for insert to anon, authenticated with check (true);
+create policy "bookclub rsvps admin delete" on public.bookclub_rsvps
+  for delete to authenticated using (public.bookclub_is_admin());

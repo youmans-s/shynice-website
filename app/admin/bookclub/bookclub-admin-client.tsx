@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import ImageDropzone from '@/components/ImageDropzone'
 import {
@@ -15,6 +15,7 @@ import {
   toMonthInput,
   type Book,
   type BookComment,
+  type Rsvp,
   type WheelPick,
 } from '@/lib/bookclub'
 
@@ -126,6 +127,8 @@ export default function BookclubAdminClient() {
   const [books, setBooks] = useState<Book[]>([])
   const [picks, setPicks] = useState<WheelPick[]>([])
   const [comments, setComments] = useState<BookComment[]>([])
+  const [rsvps, setRsvps] = useState<Rsvp[]>([])
+  const handledPickParam = useRef(false)
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -141,12 +144,13 @@ export default function BookclubAdminClient() {
   async function loadAll() {
     setLoading(true)
     setErrorMsg(null)
-    const [b, p, c] = await Promise.all([
+    const [b, p, c, r] = await Promise.all([
       supabase.from('bookclub_books').select('*').order('month', { ascending: false }),
       supabase.from('bookclub_picks').select('*').order('created_at', { ascending: true }),
       supabase.from('bookclub_comments').select('*').order('created_at', { ascending: false }).limit(100),
+      supabase.from('bookclub_rsvps').select('*').order('created_at', { ascending: true }),
     ])
-    const err = b.error ?? p.error ?? c.error
+    const err = b.error ?? p.error ?? c.error ?? r.error
     if (err) {
       setErrorMsg(
         `${err.message} — if the tables don't exist yet, run supabase/bookclub.sql in the Supabase SQL editor.`
@@ -155,7 +159,17 @@ export default function BookclubAdminClient() {
     setBooks((b.data as Book[]) ?? [])
     setPicks((p.data as WheelPick[]) ?? [])
     setComments((c.data as BookComment[]) ?? [])
+    setRsvps((r.data as Rsvp[]) ?? [])
     setLoading(false)
+
+    // Came here from "Make it next month's book" on the public wheel
+    if (!handledPickParam.current) {
+      handledPickParam.current = true
+      const pickId = new URLSearchParams(window.location.search).get('pick')
+      const pick = ((p.data as WheelPick[]) ?? []).find((x) => x.id === pickId)
+      if (pick) openAdd(pick)
+      else if (pickId) setNotice('That pick is no longer on the wheel.')
+    }
   }
 
   useEffect(() => {
@@ -325,6 +339,13 @@ export default function BookclubAdminClient() {
     await loadAll()
   }
 
+  async function deleteRsvp(r: Rsvp) {
+    if (!confirm(`Take ${r.name} off the "coming" list?`)) return
+    const { error } = await supabase.from('bookclub_rsvps').delete().eq('id', r.id)
+    if (error) return setErrorMsg(error.message)
+    await loadAll()
+  }
+
   async function deleteComment(c: BookComment) {
     if (!confirm(`Delete this comment from ${c.name}?`)) return
     const { error } = await supabase.from('bookclub_comments').delete().eq('id', c.id)
@@ -478,6 +499,7 @@ export default function BookclubAdminClient() {
               const cover = publicFileUrl(b.cover_path)
               const meeting = b.meeting_at ? meetingLabel(b.meeting_at) : null
               const count = comments.filter((c) => c.book_id === b.id).length
+              const going = rsvps.filter((r) => r.book_id === b.id)
               return (
                 <li key={b.id} className="flex flex-wrap items-center gap-4 p-4">
                   {cover ? (
@@ -511,6 +533,24 @@ export default function BookclubAdminClient() {
                       </span>
                       <span className="text-neutral-500">{count} comments</span>
                     </div>
+                    {going.length > 0 ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+                        <span className="text-neutral-500">Coming ({going.length}):</span>
+                        {going.map((r) => (
+                          <span key={r.id} className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5">
+                            {r.name}
+                            <button
+                              type="button"
+                              onClick={() => deleteRsvp(r)}
+                              className="text-neutral-400 hover:text-red-700"
+                              aria-label={`Remove ${r.name}`}
+                            >
+                              ✕
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                   <div className="flex gap-2">
                     <button type="button" onClick={() => openEdit(b)} className="rounded-md border px-3 py-1.5 text-sm hover:bg-neutral-50">
@@ -535,8 +575,9 @@ export default function BookclubAdminClient() {
       <section className="space-y-3">
         <h2 className="text-2xl font-semibold">On the wheel</h2>
         <p className="text-sm text-neutral-600">
-          After the spin, click <strong>Picked!</strong> on the winner — it opens a new month with the title, author and
-          name filled in, and comes off the wheel once you save.
+          Spin on the public page while you&apos;re signed in and click <strong>Make it next month&apos;s book</strong>, or
+          click <strong>Picked!</strong> here. Either way it opens a new month with the title, author and name filled in,
+          and the book comes off the wheel once you save. New members can add their own book from the public page.
         </p>
 
         <ul className="divide-y rounded-xl border bg-white">
@@ -544,7 +585,14 @@ export default function BookclubAdminClient() {
           {picks.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 p-4">
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-medium uppercase tracking-wide text-neutral-500">{p.person}</div>
+                <div className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                  {p.person}
+                  {p.new_member ? (
+                    <span className="ml-2 rounded-full bg-pink-100 px-2 py-0.5 normal-case tracking-normal text-pink-700">
+                      added by new member
+                    </span>
+                  ) : null}
+                </div>
                 <div className="font-semibold">{p.title}</div>
                 {p.author ? <div className="text-sm text-neutral-700">{p.author}</div> : null}
               </div>

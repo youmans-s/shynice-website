@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { meetingLabel, type BookView, type WheelPick } from '@/lib/bookclub'
 import MonthCard, { Cover } from './month-card'
-
-const WHEEL_COLORS = ['#047857', '#ec4899', '#f59e0b', '#0369a1', '#7c3aed', '#e11d48', '#10b981', '#f97316']
+import RsvpList from './rsvp'
+import SpinWheel from './spin-wheel'
+import WelcomeAndJoin from './welcome'
 
 function NextMeeting({ book }: { book: BookView | null }) {
   if (!book || !book.meeting_at) {
@@ -62,25 +63,8 @@ function NextMeeting({ book }: { book: BookView | null }) {
           </span>
         )}
       </div>
+      <RsvpList bookId={book.id} rsvps={book.rsvps} />
     </section>
-  )
-}
-
-function Wheel({ count }: { count: number }) {
-  const n = Math.max(count, 1)
-  const stops = Array.from({ length: n }, (_, i) => {
-    const c = WHEEL_COLORS[i % WHEEL_COLORS.length]
-    return `${c} ${(i / n) * 360}deg ${((i + 1) / n) * 360}deg`
-  }).join(', ')
-  return (
-    <div className="relative h-28 w-28 shrink-0" aria-hidden="true">
-      <div className="absolute left-1/2 top-[-6px] z-10 h-0 w-0 -translate-x-1/2 border-x-[8px] border-t-[14px] border-x-transparent border-t-[#22201c]" />
-      <div
-        className="h-full w-full animate-[spin_24s_linear_infinite] rounded-full shadow-md ring-4 ring-white motion-reduce:animate-none"
-        style={{ background: `conic-gradient(${stops})` }}
-      />
-      <div className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white ring-2 ring-[#22201c]" />
-    </div>
   )
 }
 
@@ -88,11 +72,13 @@ export default function BookclubView({
   books,
   picks,
   nextMeetingBook,
+  isAdmin = false,
   setupError,
 }: {
   books: BookView[]
   picks: WheelPick[]
   nextMeetingBook: BookView | null
+  isAdmin?: boolean
   setupError?: boolean
 }) {
   const currentId = nextMeetingBook?.id ?? books[0]?.id
@@ -111,6 +97,9 @@ export default function BookclubView({
               <p className="mt-2 max-w-md text-[#6b645a]">
                 One book a month. Everyone adds a pick, the wheel decides, and we meet to talk it through.
               </p>
+              <div className="mt-5">
+                <WelcomeAndJoin picks={picks} />
+              </div>
             </div>
             <div className="flex gap-6 text-sm">
               <div>
@@ -153,36 +142,17 @@ export default function BookclubView({
           </section>
 
           {/* On the wheel */}
-          {picks.length > 0 ? (
-            <section className="space-y-5">
-              <div className="flex items-center gap-5">
-                <Wheel count={picks.length} />
-                <div>
-                  <h2 className="font-display text-3xl font-semibold">On the wheel</h2>
-                  <p className="mt-1 max-w-md text-sm text-[#6b645a]">
-                    Everyone adds one or two books they haven&rsquo;t read yet. We spin to choose next month&rsquo;s read.
-                  </p>
-                </div>
-              </div>
-
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {picks.map((p, i) => (
-                  <li key={p.id} className="flex items-start gap-3 rounded-2xl bg-white/80 p-4 ring-1 ring-[#e7dfd0]">
-                    <span
-                      className="mt-1 h-3 w-3 shrink-0 rounded-full"
-                      style={{ background: WHEEL_COLORS[i % WHEEL_COLORS.length] }}
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold uppercase tracking-widest text-[#6b645a]">{p.person}&rsquo;s pick</div>
-                      <div className="font-display mt-1 text-lg font-semibold leading-snug">{p.title}</div>
-                      {p.author ? <div className="text-sm text-[#3a3530]">{p.author}</div> : null}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          <section className="space-y-6">
+            <div className="flex items-center gap-4">
+              <h2 className="font-display text-3xl font-semibold">On the wheel</h2>
+              <div className="h-[2px] flex-1 bg-gradient-to-r from-pink-400/70 to-transparent" />
+            </div>
+            <p className="-mt-3 max-w-xl text-sm text-[#6b645a]">
+              Everyone adds a book they haven&rsquo;t read yet. Each month we spin, the winner comes off the wheel, and we
+              keep going until every book has had its turn.
+            </p>
+            <SpinWheel picks={picks} isAdmin={isAdmin} />
+          </section>
         </div>
       </div>
     </div>

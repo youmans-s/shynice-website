@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { publicFileUrl, type Book, type BookComment, type BookView, type WheelPick } from '@/lib/bookclub'
+import { publicFileUrl, type Book, type BookComment, type BookView, type Rsvp, type WheelPick } from '@/lib/bookclub'
 import BookclubView from './bookclub-view'
 
 // Always show the latest meeting link, comments and ratings.
@@ -20,15 +20,17 @@ function findNextMeeting(books: BookView[]) {
 export default async function BookclubPage() {
   const supabase = await createClient()
 
-  const [booksRes, commentsRes, picksRes] = await Promise.all([
+  const [booksRes, commentsRes, picksRes, rsvpsRes] = await Promise.all([
     supabase.from('bookclub_books').select('*').order('month', { ascending: false }).order('created_at', { ascending: false }),
     supabase.from('bookclub_comments').select('*').order('created_at', { ascending: true }),
     supabase.from('bookclub_picks').select('*').order('created_at', { ascending: true }),
+    supabase.from('bookclub_rsvps').select('*').order('created_at', { ascending: true }),
   ])
 
   const books = (booksRes.data as Book[] | null) ?? []
   const comments = (commentsRes.data as BookComment[] | null) ?? []
   const picks = (picksRes.data as WheelPick[] | null) ?? []
+  const rsvps = (rsvpsRes.data as Rsvp[] | null) ?? []
 
   const views: BookView[] = books.map((b) => ({
     ...b,
@@ -36,15 +38,23 @@ export default async function BookclubPage() {
     slidesUrl: publicFileUrl(b.slides_path),
     notesUrl: publicFileUrl(b.notes_path),
     comments: comments.filter((c) => c.book_id === b.id),
+    rsvps: rsvps.filter((r) => r.book_id === b.id),
   }))
 
   const nextMeetingBook = findNextMeeting(views)
+
+  // Signed in as you? Then the wheel offers "Make it next month's book".
+  const { data: userData } = await supabase.auth.getUser()
+  const email = userData.user?.email
+  const adminEmail = process.env.ADMIN_EMAIL
+  const isAdmin = Boolean(email && (!adminEmail || email.toLowerCase() === adminEmail.toLowerCase()))
 
   return (
     <BookclubView
       books={views}
       picks={picks}
       nextMeetingBook={nextMeetingBook}
+      isAdmin={isAdmin}
       setupError={Boolean(booksRes.error)}
     />
   )

@@ -1,0 +1,206 @@
+'use client'
+
+import Link from 'next/link'
+import { useRef, useState } from 'react'
+import { WHEEL_COLORS, type WheelPick } from '@/lib/bookclub'
+
+const SIZE = 340
+const R = SIZE / 2 - 6 // leave room for the rim
+const SPIN_MS = 5500
+
+function polar(angleDeg: number, radius: number) {
+  // 0deg = top, clockwise
+  const a = ((angleDeg - 90) * Math.PI) / 180
+  return { x: radius * Math.cos(a), y: radius * Math.sin(a) }
+}
+
+function slicePath(start: number, end: number) {
+  if (end - start >= 359.999) {
+    return `M 0 ${-R} A ${R} ${R} 0 1 1 0 ${R} A ${R} ${R} 0 1 1 0 ${-R} Z`
+  }
+  const p1 = polar(start, R)
+  const p2 = polar(end, R)
+  const large = end - start > 180 ? 1 : 0
+  return `M 0 0 L ${p1.x} ${p1.y} A ${R} ${R} 0 ${large} 1 ${p2.x} ${p2.y} Z`
+}
+
+function shorten(text: string, max: number) {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
+}
+
+function randomIndex(n: number) {
+  const buf = new Uint32Array(1)
+  crypto.getRandomValues(buf)
+  return buf[0] % n
+}
+
+export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAdmin: boolean }) {
+  const [rotation, setRotation] = useState(0)
+  const [spinning, setSpinning] = useState(false)
+  const [winnerId, setWinnerId] = useState<string | null>(null)
+  const [duration, setDuration] = useState(SPIN_MS)
+  const pendingId = useRef<string | null>(null)
+
+  const n = picks.length
+  const slice = 360 / Math.max(n, 1)
+  const winner = picks.find((p) => p.id === winnerId) ?? null
+  const fontSize = n <= 4 ? 13 : n <= 8 ? 12 : 10
+  const maxChars = n <= 4 ? 16 : n <= 8 ? 14 : 11
+
+  function spin() {
+    if (spinning || n === 0) return
+    const i = randomIndex(n)
+    const center = i * slice + slice / 2
+    const jitter = (Math.random() - 0.5) * slice * 0.6
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // land slice i's center (plus a little jitter) under the pointer at the top
+    const base = rotation - (((rotation % 360) + 360) % 360)
+    const target = base + 360 * (reduce ? 1 : 7) + (360 - center - jitter)
+    pendingId.current = picks[i].id
+    setWinnerId(null)
+    setDuration(reduce ? 300 : SPIN_MS)
+    setSpinning(true)
+    setRotation(target)
+  }
+
+  function onSpinEnd() {
+    if (!spinning) return
+    setSpinning(false)
+    setWinnerId(pendingId.current)
+  }
+
+  if (n === 0) {
+    return (
+      <p className="rounded-2xl bg-white/70 p-6 text-[#6b645a] ring-1 ring-[#e7dfd0]">
+        The wheel is empty. Tap &ldquo;New member?&rdquo; at the top to add a book.
+      </p>
+    )
+  }
+
+  return (
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
+      {/* Wheel */}
+      <div className="mx-auto w-full max-w-[360px]">
+        <div className="relative">
+          {/* pointer */}
+          <div className="absolute left-1/2 top-[-4px] z-10 -translate-x-1/2 drop-shadow">
+            <div className="h-0 w-0 border-x-[13px] border-t-[24px] border-x-transparent border-t-[#22201c]" />
+          </div>
+
+          <div
+            className="rounded-full bg-white p-1.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.45)] ring-1 ring-[#e7dfd0]"
+            aria-hidden="true"
+          >
+            <div
+              onTransitionEnd={onSpinEnd}
+              style={{
+                transform: `rotate(${rotation}deg)`,
+                transition: spinning ? `transform ${duration}ms cubic-bezier(0.12, 0.7, 0.08, 1)` : 'none',
+              }}
+            >
+              <svg viewBox={`${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`} className="block h-auto w-full">
+                {picks.map((p, i) => {
+                  const start = i * slice
+                  const mid = start + slice / 2
+                  const color = WHEEL_COLORS[i % WHEEL_COLORS.length]
+                  return (
+                    <g key={p.id}>
+                      <path d={slicePath(start, start + slice)} fill={color} stroke="#fbf7f0" strokeWidth={2} />
+                      {/* labels on the left half are flipped so they never read upside down */}
+                      <g transform={`rotate(${mid > 180 ? mid + 90 : mid - 90})`}>
+                        <text
+                          x={mid > 180 ? -(R - 14) : R - 14}
+                          y={0}
+                          textAnchor={mid > 180 ? 'start' : 'end'}
+                          dominantBaseline="middle"
+                          fill="#fff"
+                          fontSize={fontSize}
+                          fontWeight={600}
+                          style={{ fontFamily: 'var(--font-bookclub-body), system-ui, sans-serif' }}
+                        >
+                          {shorten(p.title, maxChars)}
+                        </text>
+                      </g>
+                    </g>
+                  )
+                })}
+                <circle r={R} fill="none" stroke="#22201c" strokeOpacity={0.08} strokeWidth={2} />
+              </svg>
+            </div>
+          </div>
+
+          {/* hub button */}
+          <button
+            type="button"
+            onClick={spin}
+            disabled={spinning}
+            className="font-display absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#22201c] text-lg font-semibold text-[#fbf7f0] shadow-lg ring-4 ring-white transition hover:scale-105 disabled:cursor-wait disabled:hover:scale-100"
+            aria-label="Spin the wheel"
+          >
+            {spinning ? '…' : 'SPIN'}
+          </button>
+        </div>
+
+        <div className="mt-4 min-h-[120px]" aria-live="polite">
+          {winner ? (
+            <div className="rounded-2xl bg-[#22201c] p-5 text-center text-[#fbf7f0]">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">The wheel picked</div>
+              <div className="font-display mt-1 text-2xl font-semibold leading-tight">{winner.title}</div>
+              <div className="text-sm text-[#cfc6b6]">
+                {winner.author ? `${winner.author} · ` : ''}
+                {winner.person}&rsquo;s pick
+              </div>
+              {isAdmin ? (
+                <Link
+                  href={`/admin/bookclub?pick=${winner.id}`}
+                  className="mt-4 inline-flex rounded-full bg-emerald-500 px-5 py-2 text-sm font-semibold text-[#0b1220] hover:bg-emerald-400"
+                >
+                  Make it next month&rsquo;s book →
+                </Link>
+              ) : (
+                <p className="mt-3 text-xs text-[#a79f92]">Just for fun. The official spin happens with the group.</p>
+              )}
+            </div>
+          ) : n === 1 ? (
+            <p className="text-center text-sm text-[#6b645a]">Last book on the wheel. It&rsquo;s up next!</p>
+          ) : (
+            <p className="text-center text-sm text-[#6b645a]">
+              Tap <span className="font-semibold text-[#22201c]">SPIN</span> to see where it lands.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* List */}
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {picks.map((p, i) => {
+          const isWinner = p.id === winnerId
+          return (
+            <li
+              key={p.id}
+              className={`flex items-start gap-3 rounded-2xl p-4 ring-1 transition ${
+                isWinner ? 'bg-white ring-2 ring-emerald-600 shadow-md' : 'bg-white/80 ring-[#e7dfd0]'
+              }`}
+            >
+              <span
+                className="mt-1 h-3 w-3 shrink-0 rounded-full"
+                style={{ background: WHEEL_COLORS[i % WHEEL_COLORS.length] }}
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#6b645a]">
+                  {p.person}&rsquo;s pick
+                  {p.new_member ? (
+                    <span className="rounded-full bg-pink-100 px-2 py-0.5 text-[10px] tracking-wider text-pink-700">New</span>
+                  ) : null}
+                </div>
+                <div className="font-display mt-1 text-lg font-semibold leading-snug">{p.title}</div>
+                {p.author ? <div className="text-sm text-[#3a3530]">{p.author}</div> : null}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
