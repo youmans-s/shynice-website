@@ -2,12 +2,6 @@
 
 export const BOOKCLUB_BUCKET = 'bookclub'
 
-/**
- * Picture at the top of /bookclub. Leave as null to use the drawn illustration.
- * To use your own image instead: put it in the /public folder (for example
- * public/bookclub-portrait.png) and change this to '/bookclub-portrait.png'.
- */
-export const PORTRAIT_IMAGE: string | null = null
 
 export type Book = {
   id: string

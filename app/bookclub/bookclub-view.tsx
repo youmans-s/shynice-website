@@ -3,7 +3,6 @@ import MonthCard, { Cover } from './month-card'
 import RsvpList from './rsvp'
 import SpinWheel from './spin-wheel'
 import WelcomeAndJoin from './welcome'
-import Portrait from './portrait'
 
 function NextMeeting({ book }: { book: BookView | null }) {
   if (!book || !book.meeting_at) {
@@ -27,7 +26,7 @@ function NextMeeting({ book }: { book: BookView | null }) {
       <div className="relative grid items-center gap-6 sm:grid-cols-[1fr_auto]">
         <div className="flex items-center gap-5">
           <div className="hidden w-20 shrink-0 sm:block">
-            <Cover book={book} />
+            <Cover book={book} small />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#e9cf86]">
@@ -103,9 +102,8 @@ export default function BookclubView({
       <div className="rounded-[26px] gilded p-[3px] shadow-lg sm:rounded-[34px]">
         <div className="parchment space-y-8 rounded-[24px] px-4 py-6 text-[#2a1d15] sm:space-y-12 sm:rounded-[32px] sm:p-10">
           {/* Header */}
-          <header className="grid items-center gap-6 sm:grid-cols-[1fr_auto] sm:gap-10">
-            <Portrait className="mx-auto w-48 sm:order-2 sm:w-60" />
-            <div className="text-center sm:text-left">
+          <header className="flex flex-col gap-6 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
+            <div>
               <div className="font-display text-[11px] font-semibold uppercase tracking-[0.35em] text-[#8a6a2b] sm:text-xs">
                 ✦ A gathering of readers ✦
               </div>
@@ -118,15 +116,15 @@ export default function BookclubView({
               <div className="mt-5 flex justify-center sm:justify-start">
                 <WelcomeAndJoin picks={picks} />
               </div>
-              <div className="mt-6 flex justify-center gap-8 sm:justify-start">
-                <div>
+            </div>
+            <div className="flex justify-center gap-8 sm:justify-end">
+              <div>
                   <div className="font-display text-3xl font-semibold text-[#3a1410]">{books.length}</div>
                   <div className="text-sm text-[#7a6347]">{books.length === 1 ? 'book so far' : 'books so far'}</div>
-                </div>
-                <div>
+              </div>
+              <div>
                   <div className="font-display text-3xl font-semibold text-[#3a1410]">{picks.length}</div>
                   <div className="text-sm text-[#7a6347]">on the wheel</div>
-                </div>
               </div>
             </div>
           </header>

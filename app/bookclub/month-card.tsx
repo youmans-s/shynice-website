@@ -16,7 +16,15 @@ const COVER_TINTS = [
   'from-[#5a3a1e] to-[#2b1a0c]',
 ]
 
-export function Cover({ book, className = '' }: { book: Pick<BookView, 'title' | 'author' | 'coverUrl'>; className?: string }) {
+export function Cover({
+  book,
+  className = '',
+  small = false,
+}: {
+  book: Pick<BookView, 'title' | 'author' | 'coverUrl'>
+  className?: string
+  small?: boolean
+}) {
   if (book.coverUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -32,8 +40,8 @@ export function Cover({ book, className = '' }: { book: Pick<BookView, 'title' |
     <div
       className={`flex aspect-[2/3] w-full flex-col justify-between overflow-hidden rounded-md bg-gradient-to-br p-2.5 text-[#e9cf86] shadow-[0_10px_25px_-10px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-[#a8822f]/60 sm:p-3 ${tint} ${className}`}
     >
-      <div className="font-display hyphens-auto text-sm font-semibold leading-tight">{book.title}</div>
-      <div className="hyphens-auto text-[9px] uppercase tracking-wider opacity-80 sm:text-[10px] sm:tracking-widest">{book.author}</div>
+      <div className={`font-display hyphens-auto font-semibold leading-tight ${small ? 'text-[9px]' : 'text-sm'}`}>{book.title}</div>
+      <div className="hyphens-auto text-[8px] uppercase tracking-wider opacity-80 sm:text-[10px] sm:tracking-widest">{book.author}</div>
     </div>
   )
 }
