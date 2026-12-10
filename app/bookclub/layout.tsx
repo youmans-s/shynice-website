@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Cinzel, EB_Garamond } from 'next/font/google'
 import './bookclub.css'
+import NightSky from './night-sky'
 
 // Old-world inscription capitals for headings, classic book type for reading.
 const display = Cinzel({
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 export default function BookclubLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`bookclub ${display.variable} ${body.variable}`}>
-      <div className="bookclub-sky" aria-hidden="true" />
+      <NightSky />
       {children}
     </div>
   )

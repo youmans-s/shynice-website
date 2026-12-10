@@ -1,9 +1,10 @@
-import { meetingLabel, type BookView, type WheelPick } from '@/lib/bookclub'
+import { meetingLabel, type BookView, type Member, type WheelPick } from '@/lib/bookclub'
 import MonthCard, { Cover } from './month-card'
 import RsvpList from './rsvp'
 import SpinWheel from './spin-wheel'
 import WelcomeAndJoin from './welcome'
 import Logo from './logo'
+import MembersStat from './members'
 
 function NextMeeting({ book }: { book: BookView | null }) {
   if (!book || !book.meeting_at) {
@@ -86,6 +87,7 @@ function SectionHeading({ title, subtitle }: { title: string; subtitle: string }
 export default function BookclubView({
   books,
   picks,
+  members = [],
   nextMeetingBook,
   currentId = null,
   isAdmin = false,
@@ -93,13 +95,14 @@ export default function BookclubView({
 }: {
   books: BookView[]
   picks: WheelPick[]
+  members?: Member[]
   nextMeetingBook: BookView | null
   currentId?: string | null
   isAdmin?: boolean
   setupError?: boolean
 }) {
   return (
-    <div className="mx-auto max-w-5xl px-2 py-3 sm:px-4 sm:py-8">
+    <div className="mx-auto max-w-5xl px-2 pb-44 pt-3 sm:px-4 sm:pb-64 sm:pt-8">
       <div className="rounded-[26px] gilded p-[3px] shadow-lg sm:rounded-[34px]">
         <div className="parchment space-y-8 rounded-[24px] px-4 py-6 text-[#2a1d15] sm:space-y-12 sm:rounded-[32px] sm:p-10">
           {/* Header */}
@@ -123,14 +126,15 @@ export default function BookclubView({
                 <WelcomeAndJoin picks={picks} />
               </div>
             </div>
-            <div className="mt-6 flex justify-center gap-8 whitespace-nowrap sm:justify-start">
+            <div className="mt-6 flex items-start justify-center gap-7 whitespace-nowrap sm:justify-start sm:gap-10">
+              <MembersStat members={members} />
               <div>
-                  <div className="font-display text-3xl font-semibold text-[#3a1410]">{books.length}</div>
-                  <div className="text-sm text-[#7a6347]">{books.length === 1 ? 'book so far' : 'books so far'}</div>
+                <div className="font-display text-3xl font-semibold text-[#3a1410]">{books.length}</div>
+                <div className="text-sm text-[#7a6347]">{books.length === 1 ? 'book so far' : 'books so far'}</div>
               </div>
               <div>
-                  <div className="font-display text-3xl font-semibold text-[#3a1410]">{picks.length}</div>
-                  <div className="text-sm text-[#7a6347]">on the wheel</div>
+                <div className="font-display text-3xl font-semibold text-[#3a1410]">{picks.length}</div>
+                <div className="text-sm text-[#7a6347]">on the wheel</div>
               </div>
             </div>
           </header>

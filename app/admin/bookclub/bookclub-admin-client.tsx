@@ -15,6 +15,7 @@ import {
   toMonthInput,
   type Book,
   type BookComment,
+  type Member,
   type Rsvp,
   type WheelPick,
 } from '@/lib/bookclub'
@@ -134,6 +135,8 @@ export default function BookclubAdminClient() {
   const [picks, setPicks] = useState<WheelPick[]>([])
   const [comments, setComments] = useState<BookComment[]>([])
   const [rsvps, setRsvps] = useState<Rsvp[]>([])
+  const [members, setMembers] = useState<Member[]>([])
+  const [memberName, setMemberName] = useState('')
   const handledPickParam = useRef(false)
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -150,13 +153,14 @@ export default function BookclubAdminClient() {
   async function loadAll() {
     setLoading(true)
     setErrorMsg(null)
-    const [b, p, c, r] = await Promise.all([
+    const [b, p, c, r, mem] = await Promise.all([
       supabase.from('bookclub_books').select('*').order('month', { ascending: false }),
       supabase.from('bookclub_picks').select('*').order('created_at', { ascending: true }),
       supabase.from('bookclub_comments').select('*').order('created_at', { ascending: false }).limit(100),
       supabase.from('bookclub_rsvps').select('*').order('created_at', { ascending: true }),
+      supabase.from('bookclub_members').select('*').order('name', { ascending: true }),
     ])
-    const err = b.error ?? p.error ?? c.error ?? r.error
+    const err = b.error ?? p.error ?? c.error ?? r.error ?? mem.error
     if (err) {
       setErrorMsg(
         `${err.message} — if the tables don't exist yet, run supabase/bookclub.sql in the Supabase SQL editor.`
@@ -166,6 +170,7 @@ export default function BookclubAdminClient() {
     setPicks((p.data as WheelPick[]) ?? [])
     setComments((c.data as BookComment[]) ?? [])
     setRsvps((r.data as Rsvp[]) ?? [])
+    setMembers((mem.data as Member[]) ?? [])
     setLoading(false)
 
     // Came here from "Make it next month's book" on the public wheel
@@ -344,6 +349,27 @@ export default function BookclubAdminClient() {
   async function deletePick(p: WheelPick) {
     if (!confirm(`Remove ${p.person}'s pick "${p.title}" from the wheel?`)) return
     const { error } = await supabase.from('bookclub_picks').delete().eq('id', p.id)
+    if (error) return setErrorMsg(error.message)
+    await loadAll()
+  }
+
+  async function addMember(e: React.FormEvent) {
+    e.preventDefault()
+    setErrorMsg(null)
+    const n = memberName.trim()
+    if (!n) return setErrorMsg('Type a name to add.')
+    if (n.length > 40) return setErrorMsg('Name is too long (40 characters max).')
+    const { error } = await supabase.from('bookclub_members').insert({ name: n, source: 'admin' })
+    if (error) {
+      return setErrorMsg(error.code === '23505' ? `${n} is already a member.` : error.message)
+    }
+    setMemberName('')
+    await loadAll()
+  }
+
+  async function deleteMember(m: Member) {
+    if (!confirm(`Remove ${m.name} from the members list?`)) return
+    const { error } = await supabase.from('bookclub_members').delete().eq('id', m.id)
     if (error) return setErrorMsg(error.message)
     await loadAll()
   }
@@ -680,6 +706,51 @@ export default function BookclubAdminClient() {
             Add to wheel
           </button>
         </form>
+      </section>
+
+      {/* ---------------- Members ---------------- */}
+      <section className="space-y-3">
+        <h2 className="text-2xl font-semibold">Members ({members.length})</h2>
+        <p className="text-sm text-neutral-600">
+          Shown when people hover over &ldquo;members&rdquo; on the public page. Anyone who adds a book to the wheel is
+          added automatically.
+        </p>
+
+        <form onSubmit={addMember} className="flex flex-wrap gap-2 rounded-xl border bg-white p-4">
+          <input
+            value={memberName}
+            onChange={(e) => setMemberName(e.target.value)}
+            placeholder="Name"
+            maxLength={40}
+            className={`${input} min-w-0 flex-1`}
+          />
+          <button type="submit" className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800">
+            Add member
+          </button>
+        </form>
+
+        {members.length === 0 ? (
+          <p className="text-sm text-neutral-600">No members yet.</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {members.map((m) => (
+              <li key={m.id} className="inline-flex items-center gap-2 rounded-full border bg-white py-1 pl-3 pr-1.5 text-sm">
+                {m.name}
+                {m.source === 'new member' ? (
+                  <span className="rounded-full bg-pink-100 px-2 py-0.5 text-[11px] text-pink-700">joined via form</span>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => deleteMember(m)}
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-neutral-400 hover:bg-red-50 hover:text-red-700"
+                  aria-label={`Remove ${m.name}`}
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* ---------------- Comments ---------------- */}

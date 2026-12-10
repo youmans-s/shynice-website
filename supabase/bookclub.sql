@@ -181,3 +181,57 @@ create policy "bookclub rsvps insert" on public.bookclub_rsvps
   for insert to anon, authenticated with check (true);
 create policy "bookclub rsvps admin delete" on public.bookclub_rsvps
   for delete to authenticated using (public.bookclub_is_admin());
+
+-- =====================================================================
+-- Added: current members list (safe to run again)
+-- =====================================================================
+
+create table if not exists public.bookclub_members (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null check (char_length(btrim(name)) between 1 and 40),
+  source     text not null default 'admin',   -- 'admin' or 'new member'
+  created_at timestamptz not null default now()
+);
+
+-- one entry per name
+create unique index if not exists bookclub_members_unique_name
+  on public.bookclub_members (lower(btrim(name)));
+
+alter table public.bookclub_members enable row level security;
+
+drop policy if exists "bookclub members readable" on public.bookclub_members;
+drop policy if exists "bookclub members admin" on public.bookclub_members;
+
+create policy "bookclub members readable" on public.bookclub_members
+  for select to anon, authenticated using (true);
+create policy "bookclub members admin" on public.bookclub_members
+  for all to authenticated using (public.bookclub_is_admin()) with check (public.bookclub_is_admin());
+
+-- Anyone who puts a book on the wheel (New member? form or you in admin)
+-- is added to the members list automatically.
+create or replace function public.bookclub_add_member_from_pick()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.bookclub_members (name, source)
+  values (btrim(new.person), case when new.new_member then 'new member' else 'admin' end)
+  on conflict do nothing;
+  return new;
+end
+$$;
+
+drop trigger if exists bookclub_picks_add_member on public.bookclub_picks;
+create trigger bookclub_picks_add_member
+  after insert on public.bookclub_picks
+  for each row execute function public.bookclub_add_member_from_pick();
+
+-- Start the list with everyone who already has a book on the wheel
+-- (only the first time, while the list is empty)
+insert into public.bookclub_members (name)
+select distinct on (lower(btrim(person))) btrim(person)
+from public.bookclub_picks
+where not exists (select 1 from public.bookclub_members)
+on conflict do nothing;

@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { CLUB_TIME_ZONE, publicFileUrl, type Book, type BookComment, type BookView, type Rsvp, type WheelPick } from '@/lib/bookclub'
+import { CLUB_TIME_ZONE, publicFileUrl, type Book, type BookComment, type BookView, type Member, type Rsvp, type WheelPick } from '@/lib/bookclub'
 import BookclubView from './bookclub-view'
 
 // Always show the latest meeting link, comments and ratings.
@@ -28,17 +28,19 @@ function findCurrentId(books: BookView[], next: BookView | null) {
 export default async function BookclubPage() {
   const supabase = await createClient()
 
-  const [booksRes, commentsRes, picksRes, rsvpsRes] = await Promise.all([
+  const [booksRes, commentsRes, picksRes, rsvpsRes, membersRes] = await Promise.all([
     supabase.from('bookclub_books').select('*').order('month', { ascending: false }).order('created_at', { ascending: false }),
     supabase.from('bookclub_comments').select('*').order('created_at', { ascending: true }),
     supabase.from('bookclub_picks').select('*').order('created_at', { ascending: true }),
     supabase.from('bookclub_rsvps').select('*').order('created_at', { ascending: true }),
+    supabase.from('bookclub_members').select('*').order('name', { ascending: true }),
   ])
 
   const books = (booksRes.data as Book[] | null) ?? []
   const comments = (commentsRes.data as BookComment[] | null) ?? []
   const picks = (picksRes.data as WheelPick[] | null) ?? []
   const rsvps = (rsvpsRes.data as Rsvp[] | null) ?? []
+  const members = (membersRes.data as Member[] | null) ?? []
 
   const views: BookView[] = books.map((b) => ({
     ...b,
@@ -61,6 +63,7 @@ export default async function BookclubPage() {
     <BookclubView
       books={views}
       picks={picks}
+      members={members}
       nextMeetingBook={nextMeetingBook}
       currentId={findCurrentId(views, nextMeetingBook)}
       isAdmin={isAdmin}

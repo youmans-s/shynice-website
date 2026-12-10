@@ -57,6 +57,54 @@
   to { opacity: 1; }
 }
 
+/* Shooting stars: a bright head with a fading tail, streaking down to the left */
+.bookclub-sky .shooting-star {
+  position: absolute;
+  width: 150px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 248, 220, 1), rgba(255, 236, 180, 0.35) 35%, rgba(255, 236, 180, 0));
+  filter: drop-shadow(0 0 6px rgba(255, 236, 180, 0.8));
+  opacity: 0;
+  transform: translate(0, 0) rotate(-29deg);
+  animation-name: bookclub-shoot;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+}
+
+@keyframes bookclub-shoot {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-29deg); }
+  2% { opacity: 1; }
+  14% { opacity: 0; transform: translate(-720px, 400px) rotate(-29deg); }
+  100% { opacity: 0; transform: translate(-720px, 400px) rotate(-29deg); }
+}
+
+/* Old stone library on the horizon */
+.bookclub-sky .bookclub-skyline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(220px, 40vh, 440px);
+}
+
+/* phones: shorter skyline so the whole castle fits across the screen */
+@media (max-width: 640px) {
+  .bookclub-sky .bookclub-skyline {
+    height: 150px;
+  }
+}
+
+.bookclub-sky .skyline-windows {
+  animation: bookclub-windows 6s ease-in-out infinite;
+}
+
+@keyframes bookclub-windows {
+  0%, 100% { opacity: 0.9; }
+  40% { opacity: 1; }
+  55% { opacity: 0.7; }
+}
+
 /* Aged parchment page with darkened edges */
 .bookclub .parchment {
   background-color: #f4ead3;
@@ -94,7 +142,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bookclub-sky::after,
-  .bookclub .candle-glow {
+  .bookclub .candle-glow,
+  .bookclub-sky .skyline-windows {
     animation: none !important;
+  }
+  .bookclub-sky .shooting-star {
+    display: none;
   }
 }

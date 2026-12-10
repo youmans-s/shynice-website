@@ -3,19 +3,11 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { ratingSummary, rememberName, savedName, type BookComment } from '@/lib/bookclub'
+import { avatarColor, ratingSummary, rememberName, savedName, type BookComment } from '@/lib/bookclub'
 import Stars, { StarPicker } from './stars'
 import GifPicker, { gifsEnabled } from './gif-picker'
 
 const showGifSetupHint = !gifsEnabled && process.env.NODE_ENV === 'development'
-
-const AVATAR_COLORS = ['bg-[#6b1d1d]', 'bg-[#1f3d2b]', 'bg-[#1d2547]', 'bg-[#4a2245]', 'bg-[#8a6a2b]', 'bg-[#2f4f4f]']
-
-function avatarColor(name: string) {
-  let h = 0
-  for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return AVATAR_COLORS[h % AVATAR_COLORS.length]
-}
 
 export default function Discussion({
   bookId,

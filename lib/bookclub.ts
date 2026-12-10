@@ -75,6 +75,22 @@ export type BookView = Book & {
   rsvps: Rsvp[]
 }
 
+export type Member = {
+  id: string
+  name: string
+  source: string
+  created_at: string
+}
+
+const AVATAR_COLORS = ['bg-[#6b1d1d]', 'bg-[#1f3d2b]', 'bg-[#1d2547]', 'bg-[#4a2245]', 'bg-[#8a6a2b]', 'bg-[#2f4f4f]']
+
+/** Same colour for the same name everywhere (comments, members). */
+export function avatarColor(name: string) {
+  let h = 0
+  for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return AVATAR_COLORS[h % AVATAR_COLORS.length]
+}
+
 export const WHEEL_COLORS = ['#6b1d1d', '#1f3d2b', '#b8892f', '#1d2547', '#4a2245', '#2f5f5a', '#8a4b1f', '#5c2a3d']
 
 /** Times are shown in the club's home time zone so everyone sees the same thing. */
