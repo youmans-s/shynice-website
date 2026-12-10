@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { embedUrl, fileKind, monthLabel, ratingSummary, shortMonth, type BookView } from '@/lib/bookclub'
 import Stars from './stars'
 import Discussion from './discussion'
+import ReadingPlan from './reading-plan'
 
-type Tab = 'slides' | 'notes' | 'discussion'
+type Tab = 'slides' | 'notes' | 'plan' | 'discussion'
 
 // Placeholder covers look like old leather-bound books
 const COVER_TINTS = [
@@ -82,7 +83,15 @@ function FileFrame({ url, path, title, label }: { url: string; path: string | nu
   )
 }
 
-export default function MonthCard({ book, isCurrent }: { book: BookView; isCurrent: boolean }) {
+export default function MonthCard({
+  book,
+  isCurrent,
+  isAdmin = false,
+}: {
+  book: BookView
+  isCurrent: boolean
+  isAdmin?: boolean
+}) {
   const [tab, setTab] = useState<Tab | null>(null)
   const { average, count } = ratingSummary(book.comments)
   const hasNotes = Boolean(book.summary?.trim())
@@ -93,6 +102,9 @@ export default function MonthCard({ book, isCurrent }: { book: BookView; isCurre
     { id: 'notes', label: 'Call recap', enabled: hasNotes, soon: 'Recap soon' },
     { id: 'discussion', label: 'Discussion', enabled: true, soon: '' },
   ]
+  // Reading plan: current book only, once you've added the meeting and page/chapter counts
+  const hasPlan = isCurrent && Boolean(book.meeting_at) && Boolean(book.page_count || book.chapter_count)
+  if (hasPlan) tabs.splice(2, 0, { id: 'plan', label: 'Reading plan', enabled: true, soon: '' })
 
   return (
     <article
@@ -144,7 +156,9 @@ export default function MonthCard({ book, isCurrent }: { book: BookView; isCurre
         </div>
 
         {/* Buttons */}
-        <div className="col-span-2 grid grid-cols-3 gap-2 sm:col-span-1 sm:col-start-3 sm:flex sm:flex-wrap">
+        <div
+          className={`col-span-2 grid ${tabs.length === 4 ? 'grid-cols-2' : 'grid-cols-3'} gap-2 sm:col-span-1 sm:col-start-3 sm:flex sm:flex-wrap`}
+        >
           {tabs.map((t) => {
             const active = tab === t.id
             return (
@@ -188,7 +202,16 @@ export default function MonthCard({ book, isCurrent }: { book: BookView; isCurre
             </div>
           ) : null}
 
-          {tab === 'discussion' ? <Discussion bookId={book.id} bookTitle={book.title} comments={book.comments} /> : null}
+          {tab === 'plan' && book.meeting_at ? (
+            <ReadingPlan
+              bookId={book.id}
+              pages={book.page_count}
+              chapters={book.chapter_count}
+              meetingAt={book.meeting_at}
+            />
+          ) : null}
+
+          {tab === 'discussion' ? <Discussion bookId={book.id} bookTitle={book.title} comments={book.comments} isAdmin={isAdmin} /> : null}
         </div>
       ) : null}
     </article>

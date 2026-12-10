@@ -235,3 +235,9 @@ select distinct on (lower(btrim(person))) btrim(person)
 from public.bookclub_picks
 where not exists (select 1 from public.bookclub_members)
 on conflict do nothing;
+
+-- =====================================================================
+-- Added: page and chapter counts for the reading plan (safe to run again)
+-- =====================================================================
+alter table public.bookclub_books add column if not exists page_count int check (page_count is null or page_count > 0);
+alter table public.bookclub_books add column if not exists chapter_count int check (chapter_count is null or chapter_count > 0);

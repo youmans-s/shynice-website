@@ -7,17 +7,21 @@ import { avatarColor, ratingSummary, rememberName, savedName, type BookComment }
 import Stars, { StarPicker } from './stars'
 import GifPicker, { gifsEnabled } from './gif-picker'
 
-const showGifSetupHint = !gifsEnabled && process.env.NODE_ENV === 'development'
+const isDev = process.env.NODE_ENV === 'development'
 
 export default function Discussion({
   bookId,
   bookTitle,
   comments,
+  isAdmin = false,
 }: {
   bookId: string
   bookTitle: string
   comments: BookComment[]
+  isAdmin?: boolean
 }) {
+  // When GIFs are off, tell you (signed in, or testing locally) why. Visitors never see this.
+  const showGifSetupHint = !gifsEnabled && (isDev || isAdmin)
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const { average, count } = ratingSummary(comments)
@@ -133,8 +137,9 @@ export default function Discussion({
               </button>
             ) : showGifSetupHint ? (
               <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
-                Only you see this (dev mode): the &ldquo;Add a GIF&rdquo; button appears here once
-                NEXT_PUBLIC_GIPHY_API_KEY is in .env.local.
+                Only you see this: GIFs are off because this copy of the site has no GIPHY key. On the live site, add
+                NEXT_PUBLIC_GIPHY_API_KEY in Vercel (Settings → Environment Variables), then redeploy. Testing on your
+                Mac? Put it in .env.local and restart npm run dev.
               </p>
             ) : null
           ) : null}

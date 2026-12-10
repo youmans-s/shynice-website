@@ -91,6 +91,7 @@ export default function BookclubView({
   nextMeetingBook,
   currentId = null,
   isAdmin = false,
+  wheel = { locked: false, unlockLabel: null },
   setupError,
 }: {
   books: BookView[]
@@ -99,6 +100,7 @@ export default function BookclubView({
   nextMeetingBook: BookView | null
   currentId?: string | null
   isAdmin?: boolean
+  wheel?: { locked: boolean; unlockLabel: string | null }
   setupError?: boolean
 }) {
   return (
@@ -158,7 +160,7 @@ export default function BookclubView({
             ) : (
               <div className="space-y-5">
                 {books.map((b) => (
-                  <MonthCard key={b.id} book={b} isCurrent={b.id === currentId} />
+                  <MonthCard key={b.id} book={b} isCurrent={b.id === currentId} isAdmin={isAdmin} />
                 ))}
               </div>
             )}
@@ -171,7 +173,7 @@ export default function BookclubView({
               Everyone adds a book they haven&rsquo;t read yet. Each month we spin, the winner comes off the wheel, and we
               keep going until every book has had its turn.
             </p>
-            <SpinWheel picks={picks} isAdmin={isAdmin} />
+            <SpinWheel picks={picks} isAdmin={isAdmin} locked={wheel.locked} unlockLabel={wheel.unlockLabel} />
           </section>
         </div>
       </div>

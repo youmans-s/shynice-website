@@ -27,6 +27,8 @@ type FormState = {
   title: string
   author: string
   published_year: string
+  page_count: string
+  chapter_count: string
   picked_by: string
   summary: string
   hasMeeting: boolean
@@ -65,6 +67,8 @@ function emptyForm(): FormState {
     title: '',
     author: '',
     published_year: '',
+    page_count: '',
+    chapter_count: '',
     picked_by: '',
     summary: '',
     hasMeeting: false,
@@ -225,6 +229,8 @@ export default function BookclubAdminClient() {
       title: b.title,
       author: b.author,
       published_year: b.published_year != null ? String(b.published_year) : '',
+      page_count: b.page_count != null ? String(b.page_count) : '',
+      chapter_count: b.chapter_count != null ? String(b.chapter_count) : '',
       picked_by: b.picked_by ?? '',
       summary: b.summary ?? '',
       hasMeeting: Boolean(b.meeting_at || b.meeting_link || b.meeting_location),
@@ -267,6 +273,15 @@ export default function BookclubAdminClient() {
     if (year != null && (!Number.isInteger(year) || year < 0 || year > 3000)) {
       return setErrorMsg('Year should be a number like 2008.')
     }
+    const toCount = (v: string) => (v.trim() ? Number(v.trim()) : null)
+    const pages = toCount(form.page_count)
+    const chapters = toCount(form.chapter_count)
+    for (const [label, v] of [['Pages', pages], ['Chapters', chapters]] as const) {
+      if (v != null && (!Number.isInteger(v) || v <= 0 || v > 100000)) {
+        return setErrorMsg(`${label} should be a whole number like 320.`)
+      }
+    }
+
     const link = form.hasMeeting ? form.meeting_link.trim() : ''
     if (link && !/^https?:\/\//i.test(link)) return setErrorMsg('Meeting link should start with https://')
 
@@ -293,6 +308,9 @@ export default function BookclubAdminClient() {
         title: form.title.trim(),
         author: form.author.trim(),
         published_year: year,
+        // only sent when used, so saving still works before the page/chapter columns exist
+        ...(pages != null || editing?.page_count != null ? { page_count: pages } : {}),
+        ...(chapters != null || editing?.chapter_count != null ? { chapter_count: chapters } : {}),
         picked_by: form.picked_by.trim() || null,
         summary: form.summary.trim() || null,
         // past books have no meeting; only the current book shows the meeting box
@@ -442,6 +460,31 @@ export default function BookclubAdminClient() {
                 placeholder="e.g. 2008"
               />
             </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="space-y-1 text-sm">
+                <span className="font-medium">Pages</span>
+                <input
+                  inputMode="numeric"
+                  value={form.page_count}
+                  onChange={(e) => set('page_count', e.target.value)}
+                  className={input}
+                  placeholder="e.g. 400"
+                />
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium">Chapters</span>
+                <input
+                  inputMode="numeric"
+                  value={form.chapter_count}
+                  onChange={(e) => set('chapter_count', e.target.value)}
+                  className={input}
+                  placeholder="e.g. 35"
+                />
+              </label>
+              <p className="col-span-2 -mt-1 text-xs text-neutral-500">
+                For the current book: readers get a &ldquo;Reading plan&rdquo; that spreads these out until the meeting.
+              </p>
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

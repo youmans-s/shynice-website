@@ -34,12 +34,27 @@ function randomIndex(n: number) {
   return buf[0] % n
 }
 
-export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAdmin: boolean }) {
+export default function SpinWheel({
+  picks,
+  isAdmin,
+  locked = false,
+  unlockLabel = null,
+}: {
+  picks: WheelPick[]
+  isAdmin: boolean
+  /** true until the day of the next gathering */
+  locked?: boolean
+  /** e.g. "Tuesday, December 29" */
+  unlockLabel?: string | null
+}) {
   const [rotation, setRotation] = useState(0)
   const [spinning, setSpinning] = useState(false)
   const [winnerId, setWinnerId] = useState<string | null>(null)
   const [duration, setDuration] = useState(SPIN_MS)
   const pendingId = useRef<string | null>(null)
+  // only you (signed in) can override the lock, e.g. to test
+  const [adminOverride, setAdminOverride] = useState(false)
+  const isLocked = locked && !adminOverride
 
   const n = picks.length
   const slice = 360 / Math.max(n, 1)
@@ -48,7 +63,7 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
   const maxChars = n <= 4 ? 16 : n <= 8 ? 14 : 11
 
   function spin() {
-    if (spinning || n === 0) return
+    if (spinning || n === 0 || isLocked) return
     const i = randomIndex(n)
     const center = i * slice + slice / 2
     const jitter = (Math.random() - 0.5) * slice * 0.6
@@ -88,7 +103,9 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
           </div>
 
           <div
-            className="rounded-full bg-[#fbf3df] p-1.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.45)] ring-1 ring-[#d6bf8f]"
+            className={`rounded-full bg-[#fbf3df] p-1.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.45)] ring-1 ring-[#d6bf8f] transition ${
+              isLocked ? 'opacity-55 saturate-50' : ''
+            }`}
             aria-hidden="true"
           >
             <div
@@ -133,11 +150,11 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
           <button
             type="button"
             onClick={spin}
-            disabled={spinning}
-            className="font-display absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#241812] text-lg font-semibold text-[#f4ead3] shadow-lg ring-4 ring-white transition hover:scale-105 disabled:cursor-wait disabled:hover:scale-100"
-            aria-label="Spin the wheel"
+            disabled={spinning || isLocked}
+            className="font-display absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#241812] text-lg font-semibold text-[#f4ead3] shadow-lg ring-4 ring-white transition hover:scale-105 disabled:cursor-not-allowed disabled:hover:scale-100"
+            aria-label={isLocked ? 'The wheel is locked until the day of the next gathering' : 'Spin the wheel'}
           >
-            {spinning ? '…' : 'SPIN'}
+            {spinning ? '…' : isLocked ? <span aria-hidden="true">🔒</span> : 'SPIN'}
           </button>
         </div>
 
@@ -158,8 +175,26 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
                   Make it next month&rsquo;s book →
                 </Link>
               ) : (
-                <p className="mt-3 text-xs text-[#a8916b]">Just for fun. The official spin happens with the group.</p>
+                <p className="mt-3 text-xs text-[#a8916b]">Shy will make it official as next month&rsquo;s book.</p>
               )}
+            </div>
+          ) : isLocked ? (
+            <div className="rounded-2xl bg-[#fbf3df]/90 p-4 text-center ring-1 ring-[#d6bf8f]">
+              <div className="font-display text-sm font-semibold text-[#3a1410]">The wheel is locked</div>
+              <p className="mt-1 text-sm text-[#7a6347]">
+                {unlockLabel
+                  ? `It unlocks on ${unlockLabel}, the day of our next gathering.`
+                  : 'It unlocks on the day of our next gathering.'}
+              </p>
+              {isAdmin ? (
+                <button
+                  type="button"
+                  onClick={() => setAdminOverride(true)}
+                  className="mt-2 text-xs font-semibold text-[#7a2424] underline"
+                >
+                  Unlock for me (only you see this)
+                </button>
+              ) : null}
             </div>
           ) : n === 1 ? (
             <p className="text-center text-sm text-[#7a6347]">Last book on the wheel. It&rsquo;s up next!</p>

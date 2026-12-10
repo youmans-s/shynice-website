@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { CLUB_TIME_ZONE, publicFileUrl, type Book, type BookComment, type BookView, type Member, type Rsvp, type WheelPick } from '@/lib/bookclub'
+import { CLUB_TIME_ZONE, clubDate, meetingLabel, publicFileUrl, type Book, type BookComment, type BookView, type Member, type Rsvp, type WheelPick } from '@/lib/bookclub'
 import BookclubView from './bookclub-view'
 
 // Always show the latest meeting link, comments and ratings.
@@ -23,6 +23,13 @@ function findCurrentId(books: BookView[], next: BookView | null) {
   const now = new Date().toLocaleDateString('en-CA', { timeZone: CLUB_TIME_ZONE }) // YYYY-MM-DD
   const thisMonth = `${now.slice(0, 7)}-01`
   return books.find((b) => b.month >= thisMonth)?.id ?? null
+}
+
+/** The wheel only spins on the day of the next gathering (club time). */
+function wheelLock(next: BookView | null) {
+  if (!next?.meeting_at) return { locked: true, unlockLabel: null }
+  const open = clubDate(next.meeting_at) === clubDate(new Date())
+  return { locked: !open, unlockLabel: meetingLabel(next.meeting_at).date }
 }
 
 export default async function BookclubPage() {
@@ -67,6 +74,7 @@ export default async function BookclubPage() {
       nextMeetingBook={nextMeetingBook}
       currentId={findCurrentId(views, nextMeetingBook)}
       isAdmin={isAdmin}
+      wheel={wheelLock(nextMeetingBook)}
       setupError={Boolean(booksRes.error)}
     />
   )

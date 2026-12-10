@@ -9,6 +9,8 @@ export type Book = {
   title: string
   author: string
   published_year: number | null
+  page_count: number | null
+  chapter_count: number | null
   picked_by: string | null
   blurb: string | null
   cover_path: string | null
@@ -95,6 +97,11 @@ export const WHEEL_COLORS = ['#6b1d1d', '#1f3d2b', '#b8892f', '#1d2547', '#4a224
 
 /** Times are shown in the club's home time zone so everyone sees the same thing. */
 export const CLUB_TIME_ZONE = 'America/New_York'
+
+/** YYYY-MM-DD for a moment, as a calendar date in the club's time zone. */
+export function clubDate(when: string | Date) {
+  return new Date(when).toLocaleDateString('en-CA', { timeZone: CLUB_TIME_ZONE })
+}
 
 export function publicFileUrl(path: string | null) {
   if (!path) return null
