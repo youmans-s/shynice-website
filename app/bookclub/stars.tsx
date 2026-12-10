@@ -5,11 +5,11 @@ function Star({ fill, size }: { fill: number; size: number }) {
   // fill: 0..1 (supports partial stars for averages)
   return (
     <span className="relative inline-block" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 24 24" width={size} height={size} className="absolute inset-0 text-[#e2d9c8]">
+      <svg viewBox="0 0 24 24" width={size} height={size} className="absolute inset-0 text-[#d9c7a2]">
         <path d={STAR_PATH} fill="currentColor" />
       </svg>
       <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-        <svg viewBox="0 0 24 24" width={size} height={size} className="text-amber-500">
+        <svg viewBox="0 0 24 24" width={size} height={size} className="text-[#c9971c]">
           <path d={STAR_PATH} fill="currentColor" />
         </svg>
       </span>
@@ -48,18 +48,18 @@ export function StarPicker({
             onClick={() => onChange(value === i ? null : i)}
             className="rounded p-0.5 transition hover:scale-110"
           >
-            <svg viewBox="0 0 24 24" width={26} height={26} className={on ? 'text-amber-500' : 'text-[#e2d9c8]'}>
+            <svg viewBox="0 0 24 24" width={26} height={26} className={on ? 'text-[#c9971c]' : 'text-[#d9c7a2]'}>
               <path d={STAR_PATH} fill="currentColor" />
             </svg>
           </button>
         )
       })}
       {value != null ? (
-        <button type="button" onClick={() => onChange(null)} className="ml-2 text-xs text-[#6b645a] underline">
+        <button type="button" onClick={() => onChange(null)} className="ml-2 text-xs text-[#7a6347] underline">
           clear
         </button>
       ) : (
-        <span className="ml-2 text-xs text-[#6b645a]">optional</span>
+        <span className="ml-2 text-xs text-[#7a6347]">optional</span>
       )}
     </div>
   )

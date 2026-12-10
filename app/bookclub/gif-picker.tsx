@@ -61,16 +61,16 @@ export default function GifPicker({ onPick, onClose }: { onPick: (url: string) =
   if (!GIPHY_KEY) return null
 
   return (
-    <div className="rounded-2xl border border-[#e7dfd0] bg-white p-3">
+    <div className="rounded-2xl border border-[#d6bf8f] bg-[#fbf3df] p-3">
       <div className="flex items-center gap-2">
         <input
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search GIFs…"
-          className="w-full rounded-xl border border-[#e7dfd0] bg-[#fbf7f0] px-3 py-2 text-base outline-none focus:border-emerald-600 sm:text-sm"
+          className="w-full rounded-xl border border-[#d6bf8f] bg-[#f4ead3] px-3 py-2 text-base outline-none focus:border-[#a8822f] sm:text-sm"
         />
-        <button type="button" onClick={onClose} className="rounded-xl px-3 py-2 text-sm text-[#6b645a] hover:bg-[#f3ede2]">
+        <button type="button" onClick={onClose} className="rounded-xl px-3 py-2 text-sm text-[#7a6347] hover:bg-[#eadbb8]">
           Close
         </button>
       </div>
@@ -81,7 +81,7 @@ export default function GifPicker({ onPick, onClose }: { onPick: (url: string) =
             key={g.id}
             type="button"
             onClick={() => onPick(g.url)}
-            className="overflow-hidden rounded-lg ring-emerald-600 transition hover:ring-2"
+            className="overflow-hidden rounded-lg ring-[#a8822f] transition hover:ring-2"
             title={g.title}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -90,7 +90,7 @@ export default function GifPicker({ onPick, onClose }: { onPick: (url: string) =
         ))}
       </div>
 
-      <div className="mt-2 flex items-center justify-between text-[11px] text-[#6b645a]">
+      <div className="mt-2 flex items-center justify-between text-[11px] text-[#7a6347]">
         <span>{loading ? 'Loading…' : error ?? (gifs.length === 0 ? 'No GIFs found.' : '')}</span>
         <span className="font-semibold tracking-wide">Powered by GIPHY</span>
       </div>

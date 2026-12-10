@@ -71,7 +71,7 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
 
   if (n === 0) {
     return (
-      <p className="rounded-2xl bg-white/70 p-6 text-[#6b645a] ring-1 ring-[#e7dfd0]">
+      <p className="rounded-2xl bg-[#fbf3df]/80 p-6 text-[#7a6347] ring-1 ring-[#d6bf8f]">
         The wheel is empty. Tap &ldquo;New member?&rdquo; at the top to add a book.
       </p>
     )
@@ -84,11 +84,11 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
         <div className="relative">
           {/* pointer */}
           <div className="absolute left-1/2 top-[-4px] z-10 -translate-x-1/2 drop-shadow">
-            <div className="h-0 w-0 border-x-[13px] border-t-[24px] border-x-transparent border-t-[#22201c]" />
+            <div className="h-0 w-0 border-x-[13px] border-t-[24px] border-x-transparent border-t-[#d4af37]" />
           </div>
 
           <div
-            className="rounded-full bg-white p-1.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.45)] ring-1 ring-[#e7dfd0]"
+            className="rounded-full bg-[#fbf3df] p-1.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.45)] ring-1 ring-[#d6bf8f]"
             aria-hidden="true"
           >
             <div
@@ -134,7 +134,7 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
             type="button"
             onClick={spin}
             disabled={spinning}
-            className="font-display absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#22201c] text-lg font-semibold text-[#fbf7f0] shadow-lg ring-4 ring-white transition hover:scale-105 disabled:cursor-wait disabled:hover:scale-100"
+            className="font-display absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#241812] text-lg font-semibold text-[#f4ead3] shadow-lg ring-4 ring-white transition hover:scale-105 disabled:cursor-wait disabled:hover:scale-100"
             aria-label="Spin the wheel"
           >
             {spinning ? '…' : 'SPIN'}
@@ -143,29 +143,29 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
 
         <div className="mt-4 min-h-[48px] sm:min-h-[120px]" aria-live="polite">
           {winner ? (
-            <div className="rounded-2xl bg-[#22201c] p-5 text-center text-[#fbf7f0]">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">The wheel picked</div>
+            <div className="rounded-2xl bg-[#241812] p-5 text-center text-[#f4ead3]">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#e9cf86]">The wheel picked</div>
               <div className="font-display mt-1 text-2xl font-semibold leading-tight">{winner.title}</div>
-              <div className="text-sm text-[#cfc6b6]">
+              <div className="text-sm text-[#e6d6b0]/80">
                 {winner.author ? `${winner.author} · ` : ''}
                 {winner.person}&rsquo;s pick
               </div>
               {isAdmin ? (
                 <Link
                   href={`/admin/bookclub?pick=${winner.id}`}
-                  className="mt-4 inline-flex rounded-full bg-emerald-500 px-5 py-2 text-sm font-semibold text-[#0b1220] hover:bg-emerald-400"
+                  className="mt-4 inline-flex rounded-full bg-[#d4af37] px-5 py-2 text-sm font-semibold text-[#241812] hover:bg-[#e9cf86]"
                 >
                   Make it next month&rsquo;s book →
                 </Link>
               ) : (
-                <p className="mt-3 text-xs text-[#a79f92]">Just for fun. The official spin happens with the group.</p>
+                <p className="mt-3 text-xs text-[#a8916b]">Just for fun. The official spin happens with the group.</p>
               )}
             </div>
           ) : n === 1 ? (
-            <p className="text-center text-sm text-[#6b645a]">Last book on the wheel. It&rsquo;s up next!</p>
+            <p className="text-center text-sm text-[#7a6347]">Last book on the wheel. It&rsquo;s up next!</p>
           ) : (
-            <p className="text-center text-sm text-[#6b645a]">
-              Tap <span className="font-semibold text-[#22201c]">SPIN</span> to see where it lands.
+            <p className="text-center text-sm text-[#7a6347]">
+              Tap <span className="font-semibold text-[#2a1d15]">SPIN</span> to see where it lands.
             </p>
           )}
         </div>
@@ -179,7 +179,7 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
             <li
               key={p.id}
               className={`flex items-start gap-3 rounded-2xl p-4 ring-1 transition ${
-                isWinner ? 'bg-white ring-2 ring-emerald-600 shadow-md' : 'bg-white/80 ring-[#e7dfd0]'
+                isWinner ? 'bg-[#fbf3df] ring-2 ring-[#a8822f] shadow-md' : 'bg-[#fbf3df]/90 ring-[#d6bf8f]'
               }`}
             >
               <span
@@ -188,14 +188,14 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
                 aria-hidden="true"
               />
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#6b645a]">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#7a6347]">
                   {p.person}&rsquo;s pick
                   {p.new_member ? (
-                    <span className="rounded-full bg-pink-100 px-2 py-0.5 text-[10px] tracking-wider text-pink-700">New</span>
+                    <span className="rounded-full bg-[#d4af37]/20 px-2 py-0.5 text-[10px] tracking-wider text-[#7a2424]">New</span>
                   ) : null}
                 </div>
                 <div className="font-display mt-1 text-lg font-semibold leading-snug">{p.title}</div>
-                {p.author ? <div className="text-sm text-[#3a3530]">{p.author}</div> : null}
+                {p.author ? <div className="text-sm text-[#3d2b1c]">{p.author}</div> : null}
               </div>
             </li>
           )

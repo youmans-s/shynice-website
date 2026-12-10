@@ -2,6 +2,13 @@
 
 export const BOOKCLUB_BUCKET = 'bookclub'
 
+/**
+ * Picture at the top of /bookclub. Leave as null to use the drawn illustration.
+ * To use your own image instead: put it in the /public folder (for example
+ * public/bookclub-portrait.png) and change this to '/bookclub-portrait.png'.
+ */
+export const PORTRAIT_IMAGE: string | null = null
+
 export type Book = {
   id: string
   month: string // YYYY-MM-DD (1st of the month)
@@ -74,7 +81,7 @@ export type BookView = Book & {
   rsvps: Rsvp[]
 }
 
-export const WHEEL_COLORS = ['#047857', '#ec4899', '#f59e0b', '#0369a1', '#7c3aed', '#e11d48', '#10b981', '#f97316']
+export const WHEEL_COLORS = ['#6b1d1d', '#1f3d2b', '#b8892f', '#1d2547', '#4a2245', '#2f5f5a', '#8a4b1f', '#5c2a3d']
 
 /** Times are shown in the club's home time zone so everyone sees the same thing. */
 export const CLUB_TIME_ZONE = 'America/New_York'

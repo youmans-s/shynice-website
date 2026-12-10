@@ -1,7 +1,100 @@
+/* ==========================================================
+   Shy's Book Club — candlelit old-library theme
+   ========================================================== */
+
 .bookclub {
-  font-family: var(--font-bookclub-body), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-bookclub-body), Georgia, 'Times New Roman', serif;
+  font-size: 1.0625rem; /* Garamond reads small; nudge it up */
+  color: #2a1d15;
 }
 
 .bookclub .font-display {
-  font-family: var(--font-bookclub-display), Georgia, 'Times New Roman', serif;
+  font-family: var(--font-bookclub-display), 'Trajan Pro', Georgia, serif;
+  letter-spacing: 0.02em;
+}
+
+/* Garamond runs small, so lift Tailwind's small text sizes on this page */
+.bookclub .text-xs { font-size: 0.8125rem; }
+.bookclub .text-sm { font-size: 0.96875rem; }
+.bookclub .text-\[13px\] { font-size: 14px; }
+
+/* Midnight sky with stars, sits over the site's normal background */
+.bookclub-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -5;
+  pointer-events: none;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 240, 200, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 22% 62%, rgba(255, 240, 200, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 35% 32%, rgba(255, 240, 200, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 48% 82%, rgba(255, 240, 200, 0.6), transparent 60%),
+    radial-gradient(2px 2px at 63% 14%, rgba(255, 230, 170, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 71% 48%, rgba(255, 240, 200, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 84% 72%, rgba(255, 240, 200, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 92% 28%, rgba(255, 240, 200, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 6% 88%, rgba(255, 240, 200, 0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 56% 56%, rgba(255, 240, 200, 0.5), transparent 60%),
+    radial-gradient(60% 50% at 80% 0%, rgba(212, 175, 55, 0.14), transparent 70%),
+    radial-gradient(70% 60% at 10% 100%, rgba(107, 29, 29, 0.35), transparent 70%),
+    linear-gradient(180deg, #0d1022 0%, #141029 55%, #1a0f1a 100%);
+}
+
+.bookclub-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1.5px 1.5px at 28% 22%, rgba(255, 245, 210, 1), transparent 60%),
+    radial-gradient(1.5px 1.5px at 77% 36%, rgba(255, 245, 210, 1), transparent 60%),
+    radial-gradient(2px 2px at 44% 70%, rgba(255, 245, 210, 1), transparent 60%),
+    radial-gradient(1.5px 1.5px at 90% 86%, rgba(255, 245, 210, 1), transparent 60%);
+  animation: bookclub-twinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes bookclub-twinkle {
+  from { opacity: 0.15; }
+  to { opacity: 1; }
+}
+
+/* Aged parchment page with darkened edges */
+.bookclub .parchment {
+  background-color: #f4ead3;
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 250, 235, 0.65), transparent 60%),
+    radial-gradient(40% 30% at 85% 90%, rgba(160, 110, 50, 0.10), transparent 70%),
+    radial-gradient(35% 25% at 10% 60%, rgba(160, 110, 50, 0.08), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .16 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  box-shadow:
+    inset 0 0 60px rgba(120, 75, 25, 0.28),
+    inset 0 0 12px rgba(90, 55, 15, 0.25);
+}
+
+/* Gilded frame */
+.bookclub .gilded {
+  background: linear-gradient(135deg, #6e5220 0%, #e2c275 22%, #a8822f 45%, #f1d98f 62%, #8a6a2b 82%, #d4af37 100%);
+}
+
+/* Candle glow for dark panels */
+.bookclub .candle-glow {
+  animation: bookclub-flicker 4s ease-in-out infinite;
+}
+
+@keyframes bookclub-flicker {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  45% { opacity: 1; transform: scale(1.04); }
+  60% { opacity: 0.75; transform: scale(0.98); }
+}
+
+/* ✦ ornament divider */
+.bookclub .ornament-line {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(168, 130, 47, 0.9), rgba(168, 130, 47, 0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookclub-sky::after,
+  .bookclub .candle-glow {
+    animation: none !important;
+  }
 }

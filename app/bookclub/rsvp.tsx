@@ -54,7 +54,7 @@ export default function RsvpList({ bookId, rsvps }: { bookId: string; rsvps: Rsv
       <div className="flex flex-wrap items-center gap-3">
         <div className="text-sm font-semibold text-white">
           Are you coming?
-          <span className="ml-2 font-normal text-[#cfc6b6]">
+          <span className="ml-2 font-normal text-[#e6d6b0]/80">
             {rsvps.length === 0 ? 'No one has said yet' : `${rsvps.length} going`}
           </span>
         </div>
@@ -63,7 +63,7 @@ export default function RsvpList({ bookId, rsvps }: { bookId: string; rsvps: Rsv
           <button
             type="button"
             onClick={openForm}
-            className="rounded-full border border-emerald-400/60 px-4 py-1.5 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-400/10"
+            className="rounded-full border border-[#d4af37]/60 px-4 py-1.5 text-sm font-semibold text-[#e9cf86] transition hover:bg-[#d4af37]/10"
           >
             Add my name
           </button>
@@ -76,28 +76,28 @@ export default function RsvpList({ bookId, rsvps }: { bookId: string; rsvps: Rsv
               placeholder="Your name"
               maxLength={40}
               aria-label="Your name"
-              className="min-w-0 flex-1 rounded-full sm:w-44 sm:flex-none border border-white/20 bg-white/10 px-4 py-1.5 text-base text-white sm:text-sm placeholder:text-[#a79f92] outline-none focus:border-emerald-400"
+              className="min-w-0 flex-1 rounded-full sm:w-44 sm:flex-none border border-white/20 bg-white/10 px-4 py-1.5 text-base text-white sm:text-sm placeholder:text-[#a79f92] outline-none focus:border-[#d4af37]"
             />
             <button
               type="submit"
               disabled={sending}
-              className="rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-semibold text-[#0b1220] hover:bg-emerald-400 disabled:opacity-60"
+              className="rounded-full bg-[#d4af37] px-4 py-1.5 text-sm font-semibold text-[#241812] hover:bg-[#e9cf86] disabled:opacity-60"
             >
               {sending ? 'Adding…' : "I'm coming"}
             </button>
-            <button type="button" onClick={() => setOpen(false)} className="px-2 text-sm text-[#cfc6b6] hover:text-white">
+            <button type="button" onClick={() => setOpen(false)} className="px-2 text-sm text-[#e6d6b0]/80 hover:text-white">
               Cancel
             </button>
           </form>
         )}
       </div>
 
-      {message ? <p className="mt-2 text-sm text-emerald-300">{message}</p> : null}
+      {message ? <p className="mt-2 text-sm text-[#e9cf86]">{message}</p> : null}
 
       {rsvps.length > 0 ? (
         <ul className="mt-3 flex flex-wrap gap-2">
           {rsvps.map((r) => (
-            <li key={r.id} className="rounded-full bg-white/10 px-3 py-1 text-sm text-[#fbf7f0]">
+            <li key={r.id} className="rounded-full bg-white/10 px-3 py-1 text-sm text-[#f4ead3]">
               {r.name}
             </li>
           ))}

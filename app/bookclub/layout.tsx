@@ -1,19 +1,25 @@
 import type { Metadata } from 'next'
-import { Fraunces, Inter } from 'next/font/google'
+import { Cinzel, EB_Garamond } from 'next/font/google'
 import './bookclub.css'
 
-const display = Fraunces({
+// Old-world inscription capitals for headings, classic book type for reading.
+const display = Cinzel({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
   variable: '--font-bookclub-display',
 })
-const body = Inter({ subsets: ['latin'], variable: '--font-bookclub-body' })
+const body = EB_Garamond({ subsets: ['latin'], variable: '--font-bookclub-body' })
 
 export const metadata: Metadata = {
-  title: 'Book Club | shynice.com',
-  description: 'Our monthly book club: what we read, the slides, summary notes, ratings and comments.',
+  title: "Shy's Book Club",
+  description: 'Our monthly book club: what we read, the slides, call recaps, ratings and comments.',
 }
 
 export default function BookclubLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`bookclub ${display.variable} ${body.variable}`}>{children}</div>
+  return (
+    <div className={`bookclub ${display.variable} ${body.variable}`}>
+      <div className="bookclub-sky" aria-hidden="true" />
+      {children}
+    </div>
+  )
 }

@@ -7,12 +7,13 @@ import Discussion from './discussion'
 
 type Tab = 'slides' | 'notes' | 'discussion'
 
+// Placeholder covers look like old leather-bound books
 const COVER_TINTS = [
-  'from-emerald-700 to-emerald-900',
-  'from-rose-600 to-pink-800',
-  'from-amber-600 to-orange-800',
-  'from-sky-700 to-indigo-900',
-  'from-violet-600 to-purple-900',
+  'from-[#6b1d1d] to-[#3a0d0f]',
+  'from-[#1f3d2b] to-[#0f2018]',
+  'from-[#1d2547] to-[#0d1126]',
+  'from-[#4a2245] to-[#231022]',
+  'from-[#5a3a1e] to-[#2b1a0c]',
 ]
 
 export function Cover({ book, className = '' }: { book: Pick<BookView, 'title' | 'author' | 'coverUrl'>; className?: string }) {
@@ -29,7 +30,7 @@ export function Cover({ book, className = '' }: { book: Pick<BookView, 'title' |
   const tint = COVER_TINTS[book.title.length % COVER_TINTS.length]
   return (
     <div
-      className={`flex aspect-[2/3] w-full flex-col justify-between overflow-hidden rounded-md bg-gradient-to-br p-2.5 text-white sm:p-3 shadow-[0_10px_25px_-10px_rgba(0,0,0,0.45)] ${tint} ${className}`}
+      className={`flex aspect-[2/3] w-full flex-col justify-between overflow-hidden rounded-md bg-gradient-to-br p-2.5 text-[#e9cf86] shadow-[0_10px_25px_-10px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-[#a8822f]/60 sm:p-3 ${tint} ${className}`}
     >
       <div className="font-display hyphens-auto text-sm font-semibold leading-tight">{book.title}</div>
       <div className="hyphens-auto text-[9px] uppercase tracking-wider opacity-80 sm:text-[10px] sm:tracking-widest">{book.author}</div>
@@ -43,13 +44,13 @@ function FileFrame({ url, path, title, label }: { url: string; path: string | nu
     <div className="space-y-2">
       {kind === 'image' ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={title} className="w-full rounded-xl ring-1 ring-[#e7dfd0]" />
+        <img src={url} alt={title} className="w-full rounded-xl ring-1 ring-[#d6bf8f]" />
       ) : kind === 'other' ? null : (
         // Phones don't show PDFs/PowerPoints well inside a page, so they get a big button instead.
         <iframe
           src={embedUrl(url, path)}
           title={title}
-          className="hidden h-[60vh] min-h-[360px] w-full rounded-xl bg-white ring-1 ring-[#e7dfd0] sm:block"
+          className="hidden h-[60vh] min-h-[360px] w-full rounded-xl bg-[#fbf3df] ring-1 ring-[#d6bf8f] sm:block"
           allowFullScreen
         />
       )}
@@ -57,7 +58,7 @@ function FileFrame({ url, path, title, label }: { url: string; path: string | nu
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="flex w-full items-center justify-center gap-1 rounded-full bg-[#22201c] px-5 py-3 text-sm font-semibold text-white sm:inline-flex sm:w-auto sm:bg-transparent sm:p-0 sm:text-emerald-700 sm:hover:underline"
+        className="flex w-full items-center justify-center gap-1 rounded-full bg-[#241812] px-5 py-3 text-sm font-semibold text-white sm:inline-flex sm:w-auto sm:bg-transparent sm:p-0 sm:text-[#7a2424] sm:hover:underline"
       >
         {kind === 'other' ? (
           'Download file'
@@ -87,16 +88,16 @@ export default function MonthCard({ book, isCurrent }: { book: BookView; isCurre
 
   return (
     <article
-      className={`overflow-hidden rounded-3xl bg-white/80 ring-1 transition ${
-        isCurrent ? 'ring-2 ring-emerald-600/70' : 'ring-[#e7dfd0]'
+      className={`overflow-hidden rounded-3xl bg-[#fbf3df]/90 ring-1 transition ${
+        isCurrent ? 'ring-2 ring-[#a8822f]' : 'ring-[#d6bf8f]'
       }`}
     >
       {/* Phones: cover | details, buttons full width below. Desktop: month spine | cover | details. */}
       <div className="grid grid-cols-[84px_1fr] gap-x-4 gap-y-4 p-4 sm:grid-cols-[84px_128px_1fr] sm:gap-x-6 sm:p-6">
         {/* Month spine (desktop) */}
-        <div className="hidden flex-col items-center justify-start rounded-2xl bg-[#22201c] py-4 text-[#fbf7f0] sm:row-span-2 sm:flex">
+        <div className="hidden flex-col items-center justify-start rounded-2xl bg-[#241812] py-4 text-[#f4ead3] sm:row-span-2 sm:flex">
           <span className="font-display text-2xl font-semibold uppercase tracking-wider">{shortMonth(book.month)}</span>
-          <span className="mt-1 text-xs tracking-widest text-[#cfc6b6]">{book.month.slice(0, 4)}</span>
+          <span className="mt-1 text-xs tracking-widest text-[#e6d6b0]/80">{book.month.slice(0, 4)}</span>
         </div>
 
         {/* Cover */}
@@ -108,27 +109,27 @@ export default function MonthCard({ book, isCurrent }: { book: BookView; isCurre
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {isCurrent ? (
-              <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white sm:text-[11px]">
+              <span className="rounded-full bg-[#6b1d1d] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white sm:text-[11px]">
                 Current read
               </span>
             ) : null}
-            <span className="text-[11px] font-medium uppercase tracking-widest text-[#6b645a] sm:text-xs">
+            <span className="text-[11px] font-medium uppercase tracking-widest text-[#7a6347] sm:text-xs">
               {monthLabel(book.month)}
             </span>
           </div>
 
-          <h3 className="font-display mt-1.5 text-xl font-semibold leading-tight text-[#22201c] sm:mt-2 sm:text-3xl">
+          <h3 className="font-display mt-1.5 text-xl font-semibold leading-tight text-[#2a1d15] sm:mt-2 sm:text-3xl">
             {book.title}
           </h3>
-          <p className="mt-1 text-sm text-[#3a3530] sm:text-base">
+          <p className="mt-1 text-sm text-[#3d2b1c] sm:text-base">
             by <span className="font-medium">{book.author}</span>
-            {book.published_year ? <span className="text-[#6b645a]"> · {book.published_year}</span> : null}
+            {book.published_year ? <span className="text-[#7a6347]"> · {book.published_year}</span> : null}
           </p>
-          {book.picked_by ? <p className="mt-0.5 text-sm text-[#6b645a]">{book.picked_by}&rsquo;s pick</p> : null}
+          {book.picked_by ? <p className="mt-0.5 text-sm text-[#7a6347]">{book.picked_by}&rsquo;s pick</p> : null}
 
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:mt-3">
             <Stars value={average ?? 0} size={15} />
-            <span className="text-[#6b645a]">
+            <span className="text-[#7a6347]">
               {average != null ? `${average.toFixed(1)} · ${count} ${count === 1 ? 'rating' : 'ratings'}` : 'Not rated yet'}
             </span>
           </div>
@@ -148,15 +149,15 @@ export default function MonthCard({ book, isCurrent }: { book: BookView; isCurre
                 aria-expanded={active}
                 className={`relative whitespace-nowrap rounded-full px-2 py-2.5 text-[13px] font-semibold transition sm:px-4 sm:py-2 sm:text-sm ${
                   active
-                    ? 'bg-[#22201c] text-white'
+                    ? 'bg-[#241812] text-white'
                     : t.enabled
-                      ? 'bg-[#f3ede2] text-[#22201c] hover:bg-[#e9e0d0]'
-                      : 'cursor-not-allowed bg-[#f3ede2]/60 text-[#a79f92]'
+                      ? 'bg-[#eadbb8] text-[#2a1d15] hover:bg-[#e0cda3]'
+                      : 'cursor-not-allowed bg-[#eadbb8]/50 text-[#a8916b]'
                 }`}
               >
                 {t.enabled ? t.label : t.soon}
                 {t.id === 'discussion' && commentCount > 0 ? (
-                  <span className="absolute -right-1 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-pink-500 px-1.5 text-[11px] font-bold text-white sm:static sm:ml-1.5 sm:inline-flex sm:h-auto sm:min-w-0 sm:bg-transparent sm:p-0 sm:text-sm sm:font-semibold sm:text-inherit">
+                  <span className="absolute -right-1 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#6b1d1d] px-1.5 text-[11px] font-bold text-white sm:static sm:ml-1.5 sm:inline-flex sm:h-auto sm:min-w-0 sm:bg-transparent sm:p-0 sm:text-sm sm:font-semibold sm:text-inherit">
                     <span className="hidden sm:inline">·&nbsp;</span>
                     {commentCount}
                   </span>
@@ -168,13 +169,13 @@ export default function MonthCard({ book, isCurrent }: { book: BookView; isCurre
       </div>
 
       {tab ? (
-        <div className="border-t border-[#e7dfd0] bg-[#fbf7f0]/80 p-4 sm:p-6">
+        <div className="border-t border-[#d6bf8f] bg-[#f4ead3]/80 p-4 sm:p-6">
           {tab === 'slides' && book.slidesUrl ? (
             <FileFrame url={book.slidesUrl} path={book.slides_path} title={`${book.title} slides`} label="slides" />
           ) : null}
 
           {tab === 'notes' ? (
-            <div className="max-w-3xl whitespace-pre-line break-words text-[15px] leading-relaxed text-[#3a3530]">
+            <div className="max-w-3xl whitespace-pre-line break-words text-[15px] leading-relaxed text-[#3d2b1c]">
               {book.summary}
             </div>
           ) : null}
