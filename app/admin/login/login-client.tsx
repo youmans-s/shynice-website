@@ -9,7 +9,9 @@ export default function LoginClient() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  const nextUrl = searchParams.get('next') || '/admin'
+  const rawNext = searchParams.get('next')
+  const nextUrl = rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/admin'
+  const linkFailed = searchParams.get('error') === 'link'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -62,7 +64,8 @@ export default function LoginClient() {
       const { error } = await supabase.auth.signInWithOtp({
         email: email.trim(),
         options: {
-          emailRedirectTo: `${origin}${nextUrl}`,
+          // the link goes to /auth/callback, which finishes the sign-in on the server
+          emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(nextUrl)}`,
         },
       })
 
@@ -83,6 +86,13 @@ export default function LoginClient() {
       <p className="mt-2 text-sm text-neutral-600">
         Sign in to access your private dashboard.
       </p>
+
+      {linkFailed && !message ? (
+        <div className="mt-6 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          That sign-in link didn&apos;t work. Links expire after a while and only work once, in the same browser you
+          requested them from. Send yourself a new one below.
+        </div>
+      ) : null}
 
       <form onSubmit={onSubmit} className="mt-6 space-y-3 rounded-2xl border bg-white/70 p-5">
         <input
