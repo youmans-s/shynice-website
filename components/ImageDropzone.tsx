@@ -8,6 +8,7 @@ type Props = {
   onFile: (file: File | null) => void
   accept?: string
   hint?: string
+  types?: string
 }
 
 export default function ImageDropzone({
@@ -16,6 +17,7 @@ export default function ImageDropzone({
   onFile,
   accept = 'image/*',
   hint = 'Drag & drop or click to upload',
+  types = 'PNG, JPG, etc.',
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
@@ -64,7 +66,7 @@ export default function ImageDropzone({
           <div>
             <div className="font-medium">{hint}</div>
             <div className="text-neutral-600">
-              {file ? file.name : 'PNG, JPG, etc.'}
+              {file ? file.name : types}
             </div>
           </div>
 

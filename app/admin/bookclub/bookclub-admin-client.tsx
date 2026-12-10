@@ -42,9 +42,9 @@ const PATH_COLUMN: Record<FileField, 'cover_path' | 'slides_path'> = {
   slides: 'slides_path',
 }
 
-const FILE_INPUTS: { field: FileField; label: string; accept: string; hint: string }[] = [
-  { field: 'cover', label: 'Book cover', accept: 'image/*', hint: 'Drop the cover image' },
-  { field: 'slides', label: 'Slides', accept: '.pdf,.ppt,.pptx,application/pdf', hint: 'Drop the PDF or PowerPoint' },
+const FILE_INPUTS: { field: FileField; label: string; accept: string; hint: string; types: string }[] = [
+  { field: 'cover', label: 'Book cover', accept: 'image/*', hint: 'Drop the cover image', types: 'PNG, JPG, etc.' },
+  { field: 'slides', label: 'Slides', accept: '.pdf,.ppt,.pptx,application/pdf', hint: 'Drop the PDF or PowerPoint', types: 'PDF, PPT or PPTX' },
 ]
 
 function thisMonth() {
@@ -93,6 +93,7 @@ function FileInput({
   label,
   accept,
   hint,
+  types,
   file,
   currentPath,
   removing,
@@ -102,6 +103,7 @@ function FileInput({
   label: string
   accept: string
   hint: string
+  types: string
   file: File | null
   currentPath: string | null
   removing: boolean
@@ -110,7 +112,7 @@ function FileInput({
 }) {
   return (
     <div className="space-y-1">
-      <ImageDropzone label={label} accept={accept} hint={hint} file={file} onFile={onFile} />
+      <ImageDropzone label={label} accept={accept} hint={hint} types={types} file={file} onFile={onFile} />
       {currentPath && !file ? (
         <div className="flex items-center gap-3 text-xs text-neutral-600">
           <span className={removing ? 'line-through' : ''}>
@@ -449,6 +451,7 @@ export default function BookclubAdminClient() {
                 label={fi.label}
                 accept={fi.accept}
                 hint={fi.hint}
+                types={fi.types}
                 file={form.files[fi.field]}
                 currentPath={editing?.[PATH_COLUMN[fi.field]] ?? null}
                 removing={form.remove[fi.field]}
