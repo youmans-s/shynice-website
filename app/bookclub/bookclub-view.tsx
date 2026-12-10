@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { meetingLabel, type BookView, type WheelPick } from '@/lib/bookclub'
 import MonthCard, { Cover } from './month-card'
 import RsvpList from './rsvp'
@@ -8,7 +7,7 @@ import WelcomeAndJoin from './welcome'
 function NextMeeting({ book }: { book: BookView | null }) {
   if (!book || !book.meeting_at) {
     return (
-      <section className="rounded-3xl bg-[#22201c] p-6 text-[#fbf7f0] sm:p-8">
+      <section className="rounded-3xl bg-[#22201c] p-5 text-[#fbf7f0] sm:p-8">
         <div className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">Next meeting</div>
         <p className="font-display mt-2 text-2xl font-semibold">Date to be announced</p>
         <p className="mt-1 text-sm text-[#cfc6b6]">Check back here — the time and link will show up as soon as they&rsquo;re set.</p>
@@ -19,7 +18,7 @@ function NextMeeting({ book }: { book: BookView | null }) {
   const { date, time } = meetingLabel(book.meeting_at)
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[#22201c] p-6 text-[#fbf7f0] sm:p-8">
+    <section className="relative overflow-hidden rounded-3xl bg-[#22201c] p-5 text-[#fbf7f0] sm:p-8">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gradient-to-br from-emerald-500/40 to-pink-500/30 blur-3xl"
@@ -72,28 +71,25 @@ export default function BookclubView({
   books,
   picks,
   nextMeetingBook,
+  currentId = null,
   isAdmin = false,
   setupError,
 }: {
   books: BookView[]
   picks: WheelPick[]
   nextMeetingBook: BookView | null
+  currentId?: string | null
   isAdmin?: boolean
   setupError?: boolean
 }) {
-  const currentId = nextMeetingBook?.id ?? books[0]?.id
-
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <div className="rounded-[34px] bg-gradient-to-br from-emerald-500 via-emerald-400 to-pink-400 p-[3px] shadow-lg">
-        <div className="space-y-10 rounded-[32px] bg-[#fbf7f0] p-5 text-[#22201c] sm:p-10">
+    <div className="mx-auto max-w-5xl px-2 py-3 sm:px-4 sm:py-8">
+      <div className="rounded-[26px] bg-gradient-to-br from-emerald-500 via-emerald-400 to-pink-400 p-[3px] shadow-lg sm:rounded-[34px]">
+        <div className="space-y-8 rounded-[24px] bg-[#fbf7f0] px-4 py-6 text-[#22201c] sm:space-y-10 sm:rounded-[32px] sm:p-10">
           {/* Header */}
           <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <Link href="/" className="text-sm font-semibold text-emerald-700 hover:underline">
-                ← shynice.com
-              </Link>
-              <h1 className="font-display mt-3 text-5xl font-semibold tracking-tight sm:text-6xl">Book Club</h1>
+              <h1 className="font-display text-5xl font-semibold tracking-tight sm:text-6xl">Book Club</h1>
               <p className="mt-2 max-w-md text-[#6b645a]">
                 One book a month. Everyone adds a pick, the wheel decides, and we meet to talk it through.
               </p>

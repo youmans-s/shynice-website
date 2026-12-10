@@ -78,7 +78,7 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
   }
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
+    <div className="grid items-start gap-5 sm:gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
       {/* Wheel */}
       <div className="mx-auto w-full max-w-[360px]">
         <div className="relative">
@@ -141,7 +141,7 @@ export default function SpinWheel({ picks, isAdmin }: { picks: WheelPick[]; isAd
           </button>
         </div>
 
-        <div className="mt-4 min-h-[120px]" aria-live="polite">
+        <div className="mt-4 min-h-[48px] sm:min-h-[120px]" aria-live="polite">
           {winner ? (
             <div className="rounded-2xl bg-[#22201c] p-5 text-center text-[#fbf7f0]">
               <div className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">The wheel picked</div>

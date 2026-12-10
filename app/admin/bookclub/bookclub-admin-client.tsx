@@ -19,7 +19,7 @@ import {
   type WheelPick,
 } from '@/lib/bookclub'
 
-type FileField = 'cover' | 'slides' | 'notes'
+type FileField = 'cover' | 'slides'
 
 type FormState = {
   month: string // YYYY-MM
@@ -27,8 +27,8 @@ type FormState = {
   author: string
   published_year: string
   picked_by: string
-  blurb: string
   summary: string
+  hasMeeting: boolean
   meeting_at: string // datetime-local value
   meeting_link: string
   meeting_location: string
@@ -36,20 +36,25 @@ type FormState = {
   remove: Record<FileField, boolean>
 }
 
-const PATH_COLUMN: Record<FileField, 'cover_path' | 'slides_path' | 'notes_path'> = {
+const PATH_COLUMN: Record<FileField, 'cover_path' | 'slides_path'> = {
   cover: 'cover_path',
   slides: 'slides_path',
-  notes: 'notes_path',
 }
 
 const FILE_INPUTS: { field: FileField; label: string; accept: string; hint: string }[] = [
   { field: 'cover', label: 'Book cover', accept: 'image/*', hint: 'Drop the cover image' },
   { field: 'slides', label: 'Slides', accept: '.pdf,.ppt,.pptx,application/pdf', hint: 'Drop the PDF or PowerPoint' },
-  { field: 'notes', label: 'Notes file (optional)', accept: '.pdf,.doc,.docx,application/pdf', hint: 'Drop a PDF or Word file' },
 ]
 
 function thisMonth() {
   const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+function lastMonth() {
+  const d = new Date()
+  d.setDate(1)
+  d.setMonth(d.getMonth() - 1)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
@@ -60,13 +65,13 @@ function emptyForm(): FormState {
     author: '',
     published_year: '',
     picked_by: '',
-    blurb: '',
     summary: '',
+    hasMeeting: false,
     meeting_at: '',
     meeting_link: '',
     meeting_location: '',
-    files: { cover: null, slides: null, notes: null },
-    remove: { cover: false, slides: false, notes: false },
+    files: { cover: null, slides: null },
+    remove: { cover: false, slides: false },
   }
 }
 
@@ -79,8 +84,9 @@ function fileName(path: string | null) {
   return path.split('/').pop()?.replace(/^[0-9a-f-]{36}-/, '') ?? path
 }
 
+// text-base on phones stops iPhone Safari from zooming in when you tap a field
 const input =
-  'w-full rounded-md border px-3 py-2 text-sm outline-none focus:border-neutral-900'
+  'w-full rounded-md border px-3 py-2 text-base outline-none focus:border-neutral-900 sm:text-sm'
 
 function FileInput({
   label,
@@ -187,11 +193,14 @@ export default function BookclubAdminClient() {
     setForm((f) => ({ ...f, remove: { ...f.remove, [field]: !f.remove[field] } }))
   }
 
-  function openAdd(pick?: WheelPick) {
+  /** current = this month's book (meeting details on); otherwise a past book. */
+  function openAdd(pick?: WheelPick, current = true) {
     setEditing(null)
     setFromPick(pick ?? null)
     setForm({
       ...emptyForm(),
+      month: current ? thisMonth() : lastMonth(),
+      hasMeeting: current,
       title: pick?.title ?? '',
       author: pick?.author ?? '',
       picked_by: pick?.person ?? '',
@@ -210,13 +219,13 @@ export default function BookclubAdminClient() {
       author: b.author,
       published_year: b.published_year != null ? String(b.published_year) : '',
       picked_by: b.picked_by ?? '',
-      blurb: b.blurb ?? '',
       summary: b.summary ?? '',
+      hasMeeting: Boolean(b.meeting_at || b.meeting_link || b.meeting_location),
       meeting_at: toDateTimeLocal(b.meeting_at),
       meeting_link: b.meeting_link ?? '',
       meeting_location: b.meeting_location ?? '',
-      files: { cover: null, slides: null, notes: null },
-      remove: { cover: false, slides: false, notes: false },
+      files: { cover: null, slides: null },
+      remove: { cover: false, slides: false },
     })
     setNotice(null)
     setFormOpen(true)
@@ -251,15 +260,15 @@ export default function BookclubAdminClient() {
     if (year != null && (!Number.isInteger(year) || year < 0 || year > 3000)) {
       return setErrorMsg('Year should be a number like 2008.')
     }
-    const link = form.meeting_link.trim()
+    const link = form.hasMeeting ? form.meeting_link.trim() : ''
     if (link && !/^https?:\/\//i.test(link)) return setErrorMsg('Meeting link should start with https://')
 
     setSaving(true)
     try {
-      const paths: Partial<Record<'cover_path' | 'slides_path' | 'notes_path', string | null>> = {}
+      const paths: Partial<Record<'cover_path' | 'slides_path', string | null>> = {}
       const toDelete: string[] = []
 
-      for (const field of ['cover', 'slides', 'notes'] as FileField[]) {
+      for (const field of ['cover', 'slides'] as FileField[]) {
         const col = PATH_COLUMN[field]
         const oldPath = editing?.[col] ?? null
         const file = form.files[field]
@@ -278,11 +287,11 @@ export default function BookclubAdminClient() {
         author: form.author.trim(),
         published_year: year,
         picked_by: form.picked_by.trim() || null,
-        blurb: form.blurb.trim() || null,
         summary: form.summary.trim() || null,
-        meeting_at: form.meeting_at ? new Date(form.meeting_at).toISOString() : null,
+        // past books have no meeting; only the current book shows the meeting box
+        meeting_at: form.hasMeeting && form.meeting_at ? new Date(form.meeting_at).toISOString() : null,
         meeting_link: link || null,
-        meeting_location: form.meeting_location.trim() || null,
+        meeting_location: form.hasMeeting ? form.meeting_location.trim() || null : null,
         ...paths,
       }
 
@@ -365,7 +374,13 @@ export default function BookclubAdminClient() {
         <form onSubmit={saveBook} className="space-y-5 rounded-xl border bg-white p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">
-              {editing ? `Edit: ${editing.title}` : fromPick ? `New month from ${fromPick.person}'s pick` : 'Add a month'}
+              {editing
+                ? `Edit: ${editing.title}`
+                : fromPick
+                  ? `New month from ${fromPick.person}'s pick`
+                  : form.hasMeeting
+                    ? "Add this month's book"
+                    : 'Add a past book'}
             </h2>
             <button type="button" onClick={closeForm} className="text-sm text-neutral-600 hover:underline">
               Cancel
@@ -399,13 +414,9 @@ export default function BookclubAdminClient() {
                 placeholder="e.g. 2008"
               />
             </label>
-            <label className="space-y-1 text-sm sm:col-span-2">
-              <span className="font-medium">Short description</span>
-              <textarea rows={2} value={form.blurb} onChange={(e) => set('blurb', e.target.value)} className={input} />
-            </label>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             {FILE_INPUTS.map((fi) => (
               <FileInput
                 key={fi.field}
@@ -422,41 +433,62 @@ export default function BookclubAdminClient() {
           </div>
 
           <label className="block space-y-1 text-sm">
-            <span className="font-medium">Summary notes</span>
-            <span className="block text-xs text-neutral-500">Paste your notes here — line breaks are kept.</span>
+            <span className="font-medium">Call recap</span>
+            <span className="block text-xs text-neutral-500">
+              A summary of what we talked about. Paste it in; line breaks are kept. Add it after the meeting.
+            </span>
             <textarea rows={8} value={form.summary} onChange={(e) => set('summary', e.target.value)} className={input} />
           </label>
 
-          <fieldset className="grid gap-4 rounded-lg border p-4 sm:grid-cols-3">
-            <legend className="px-1 text-sm font-semibold">Meeting</legend>
-            <label className="space-y-1 text-sm">
-              <span className="font-medium">Date &amp; time</span>
+          <div className="rounded-lg border p-4">
+            <label className="flex cursor-pointer items-start gap-3 text-sm">
               <input
-                type="datetime-local"
-                value={form.meeting_at}
-                onChange={(e) => set('meeting_at', e.target.value)}
-                className={input}
+                type="checkbox"
+                checked={form.hasMeeting}
+                onChange={(e) => set('hasMeeting', e.target.checked)}
+                className="mt-0.5 h-4 w-4"
               />
+              <span>
+                <span className="font-semibold">Upcoming meeting</span>
+                <span className="block text-xs text-neutral-500">
+                  Only for the current book. Shows the &ldquo;Next meeting&rdquo; box at the top of the page. Leave
+                  unchecked for past books.
+                </span>
+              </span>
             </label>
-            <label className="space-y-1 text-sm">
-              <span className="font-medium">Link</span>
-              <input
-                value={form.meeting_link}
-                onChange={(e) => set('meeting_link', e.target.value)}
-                className={input}
-                placeholder="https://… (add later if not ready)"
-              />
-            </label>
-            <label className="space-y-1 text-sm">
-              <span className="font-medium">Where / note</span>
-              <input
-                value={form.meeting_location}
-                onChange={(e) => set('meeting_location', e.target.value)}
-                className={input}
-                placeholder="e.g. Zoom, or Joe's place"
-              />
-            </label>
-          </fieldset>
+
+            {form.hasMeeting ? (
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              <label className="space-y-1 text-sm">
+                <span className="font-medium">Date &amp; time</span>
+                <input
+                  type="datetime-local"
+                  value={form.meeting_at}
+                  onChange={(e) => set('meeting_at', e.target.value)}
+                  className={input}
+                />
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium">Link</span>
+                <input
+                  value={form.meeting_link}
+                  onChange={(e) => set('meeting_link', e.target.value)}
+                  className={input}
+                  placeholder="https://… (add later if not ready)"
+                />
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium">Where / note</span>
+                <input
+                  value={form.meeting_location}
+                  onChange={(e) => set('meeting_location', e.target.value)}
+                  className={input}
+                  placeholder="e.g. Zoom, or Joe's place"
+                />
+              </label>
+              </div>
+            ) : null}
+          </div>
 
           <div className="flex justify-end gap-2">
             <button type="button" onClick={closeForm} className="rounded-md border px-4 py-2 text-sm hover:bg-neutral-50">
@@ -475,10 +507,17 @@ export default function BookclubAdminClient() {
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => openAdd()}
+            onClick={() => openAdd(undefined, true)}
             className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800"
           >
-            + Add a month
+            + Add this month&apos;s book
+          </button>
+          <button
+            type="button"
+            onClick={() => openAdd(undefined, false)}
+            className="rounded-md border px-4 py-2 text-sm font-semibold hover:bg-neutral-50"
+          >
+            + Add a past book
           </button>
           <Link href="/bookclub" target="_blank" className="text-sm text-neutral-700 hover:underline">
             View public page ↗
@@ -522,15 +561,19 @@ export default function BookclubAdminClient() {
                       <span className={b.slides_path ? 'text-emerald-700' : 'text-neutral-400'}>
                         {b.slides_path ? '✓ slides' : '– slides'}
                       </span>
-                      <span className={b.summary || b.notes_path ? 'text-emerald-700' : 'text-neutral-400'}>
-                        {b.summary || b.notes_path ? '✓ notes' : '– notes'}
+                      <span className={b.summary ? 'text-emerald-700' : 'text-neutral-400'}>
+                        {b.summary ? '✓ recap' : '– recap'}
                       </span>
-                      <span className={meeting ? 'text-emerald-700' : 'text-neutral-400'}>
-                        {meeting ? `✓ meeting ${meeting.date}, ${meeting.time}` : '– meeting time'}
-                      </span>
-                      <span className={b.meeting_link ? 'text-emerald-700' : 'text-neutral-400'}>
-                        {b.meeting_link ? '✓ link' : '– link'}
-                      </span>
+                      {meeting ? (
+                        <>
+                          <span className="text-emerald-700">
+                            ✓ meeting {meeting.date}, {meeting.time}
+                          </span>
+                          <span className={b.meeting_link ? 'text-emerald-700' : 'text-amber-700'}>
+                            {b.meeting_link ? '✓ link' : '– link not added yet'}
+                          </span>
+                        </>
+                      ) : null}
                       <span className="text-neutral-500">{count} comments</span>
                     </div>
                     {going.length > 0 ? (

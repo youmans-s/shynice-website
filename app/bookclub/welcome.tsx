@@ -137,7 +137,7 @@ function JoinForm({ picks, onDone }: { picks: WheelPick[]; onDone: () => void })
   }
 
   const field =
-    'w-full rounded-xl border border-[#e7dfd0] bg-white px-4 py-3 text-sm outline-none focus:border-emerald-600'
+    'w-full rounded-xl border border-[#e7dfd0] bg-white px-4 py-3 text-base outline-none focus:border-emerald-600 sm:text-sm'
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -183,6 +183,18 @@ export default function WelcomeAndJoin({ picks }: { picks: WheelPick[] }) {
   const [dismissed, setDismissed] = useState(false)
 
   const showing: Modal = modal ?? (!seen && !dismissed ? 'welcome' : null)
+
+  // Count it as seen the moment it appears, so it only ever shows once per visitor
+  // (even if they leave without closing it).
+  const autoShown = showing === 'welcome' && !seen
+  useEffect(() => {
+    if (!autoShown) return
+    try {
+      localStorage.setItem(SEEN_KEY, '1')
+    } catch {
+      /* ignore */
+    }
+  }, [autoShown])
 
   function close() {
     try {

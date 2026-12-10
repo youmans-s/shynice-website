@@ -68,7 +68,7 @@ export default function GifPicker({ onPick, onClose }: { onPick: (url: string) =
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search GIFs…"
-          className="w-full rounded-xl border border-[#e7dfd0] bg-[#fbf7f0] px-3 py-2 text-sm outline-none focus:border-emerald-600"
+          className="w-full rounded-xl border border-[#e7dfd0] bg-[#fbf7f0] px-3 py-2 text-base outline-none focus:border-emerald-600 sm:text-sm"
         />
         <button type="button" onClick={onClose} className="rounded-xl px-3 py-2 text-sm text-[#6b645a] hover:bg-[#f3ede2]">
           Close

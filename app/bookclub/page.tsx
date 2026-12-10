@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { publicFileUrl, type Book, type BookComment, type BookView, type Rsvp, type WheelPick } from '@/lib/bookclub'
+import { CLUB_TIME_ZONE, publicFileUrl, type Book, type BookComment, type BookView, type Rsvp, type WheelPick } from '@/lib/bookclub'
 import BookclubView from './bookclub-view'
 
 // Always show the latest meeting link, comments and ratings.
@@ -15,6 +15,14 @@ function findNextMeeting(books: BookView[]) {
       .filter((b) => b.meeting_at && new Date(b.meeting_at).getTime() >= cutoff)
       .sort((a, b) => new Date(a.meeting_at!).getTime() - new Date(b.meeting_at!).getTime())[0] ?? null
   )
+}
+
+/** The "Current read": the book with the upcoming meeting, else a book for this month or later. */
+function findCurrentId(books: BookView[], next: BookView | null) {
+  if (next) return next.id
+  const now = new Date().toLocaleDateString('en-CA', { timeZone: CLUB_TIME_ZONE }) // YYYY-MM-DD
+  const thisMonth = `${now.slice(0, 7)}-01`
+  return books.find((b) => b.month >= thisMonth)?.id ?? null
 }
 
 export default async function BookclubPage() {
@@ -54,6 +62,7 @@ export default async function BookclubPage() {
       books={views}
       picks={picks}
       nextMeetingBook={nextMeetingBook}
+      currentId={findCurrentId(views, nextMeetingBook)}
       isAdmin={isAdmin}
       setupError={Boolean(booksRes.error)}
     />

@@ -7,6 +7,8 @@ import { commentDate, ratingSummary, rememberName, savedName, type BookComment }
 import Stars, { StarPicker } from './stars'
 import GifPicker, { gifsEnabled } from './gif-picker'
 
+const showGifSetupHint = !gifsEnabled && process.env.NODE_ENV === 'development'
+
 const AVATAR_COLORS = ['bg-emerald-600', 'bg-pink-500', 'bg-amber-500', 'bg-sky-600', 'bg-violet-500', 'bg-rose-600']
 
 function avatarColor(name: string) {
@@ -112,7 +114,7 @@ export default function Discussion({
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
             maxLength={40}
-            className="w-full rounded-xl border border-[#e7dfd0] bg-[#fbf7f0] px-3 py-2 text-sm outline-none focus:border-emerald-600"
+            className="w-full rounded-xl border border-[#e7dfd0] bg-[#fbf7f0] px-3 py-2.5 text-base outline-none focus:border-emerald-600 sm:text-sm"
           />
 
           <StarPicker value={rating} onChange={setRating} />
@@ -123,8 +125,27 @@ export default function Discussion({
             placeholder="What did you think?"
             rows={4}
             maxLength={2000}
-            className="w-full resize-y rounded-xl border border-[#e7dfd0] bg-[#fbf7f0] px-3 py-2 text-sm outline-none focus:border-emerald-600"
+            className="w-full resize-y rounded-xl border border-[#e7dfd0] bg-[#fbf7f0] px-3 py-2 text-base outline-none focus:border-emerald-600 sm:text-sm"
           />
+
+          {/* GIF option sits right under the comment box */}
+          {!gifUrl && !pickingGif ? (
+            gifsEnabled ? (
+              <button
+                type="button"
+                onClick={() => setPickingGif(true)}
+                className="inline-flex items-center gap-2 rounded-full border border-[#e7dfd0] bg-white px-4 py-2 text-sm font-semibold text-[#22201c] transition hover:bg-[#f3ede2]"
+              >
+                <span className="rounded-md bg-[#22201c] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white">GIF</span>
+                Add a GIF
+              </button>
+            ) : showGifSetupHint ? (
+              <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
+                Only you see this (dev mode): the &ldquo;Add a GIF&rdquo; button appears here once
+                NEXT_PUBLIC_GIPHY_API_KEY is in .env.local.
+              </p>
+            ) : null
+          ) : null}
 
           {/* hidden from people, tempting to bots */}
           <input
@@ -165,15 +186,6 @@ export default function Discussion({
           {error ? <p className="text-sm text-rose-700">{error}</p> : null}
 
           <div className="flex flex-wrap items-center gap-2">
-            {gifsEnabled && !pickingGif ? (
-              <button
-                type="button"
-                onClick={() => setPickingGif(true)}
-                className="rounded-full border border-[#e7dfd0] px-3 py-2 text-sm font-semibold text-[#22201c] hover:bg-[#f3ede2]"
-              >
-                GIF
-              </button>
-            ) : null}
             <button
               type="button"
               onClick={() => {

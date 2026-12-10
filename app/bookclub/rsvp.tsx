@@ -68,7 +68,7 @@ export default function RsvpList({ bookId, rsvps }: { bookId: string; rsvps: Rsv
             Add my name
           </button>
         ) : (
-          <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+          <form onSubmit={submit} className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <input
               autoFocus
               value={name}
@@ -76,7 +76,7 @@ export default function RsvpList({ bookId, rsvps }: { bookId: string; rsvps: Rsv
               placeholder="Your name"
               maxLength={40}
               aria-label="Your name"
-              className="w-44 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm text-white placeholder:text-[#a79f92] outline-none focus:border-emerald-400"
+              className="min-w-0 flex-1 rounded-full sm:w-44 sm:flex-none border border-white/20 bg-white/10 px-4 py-1.5 text-base text-white sm:text-sm placeholder:text-[#a79f92] outline-none focus:border-emerald-400"
             />
             <button
               type="submit"
