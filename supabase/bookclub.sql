@@ -1,0 +1,139 @@
+-- =====================================================================
+-- Book Club setup for shynice.com/bookclub
+--
+-- HOW TO RUN: Supabase dashboard -> SQL Editor -> New query -> paste this
+-- whole file -> Run. It is safe to run more than once.
+--
+-- BEFORE YOU RUN: replace YOUR_ADMIN_EMAIL@example.com below with the email
+-- you use to sign in at /admin/login (the same as your ADMIN_EMAIL env var).
+-- Only that account can add/edit books, upload files and delete comments.
+-- =====================================================================
+
+create or replace function public.bookclub_is_admin()
+returns boolean
+language sql
+stable
+as $$
+  select lower(coalesce(auth.jwt() ->> 'email', '')) = lower('YOUR_ADMIN_EMAIL@example.com')
+$$;
+
+-- ---------------------------------------------------------------------
+-- One row per month's book
+-- ---------------------------------------------------------------------
+create table if not exists public.bookclub_books (
+  id               uuid primary key default gen_random_uuid(),
+  month            date not null,            -- stored as the 1st of the month
+  title            text not null,
+  author           text not null,
+  published_year   int,
+  picked_by        text,
+  blurb            text,                     -- optional short description
+  cover_path       text,                     -- storage path in the "bookclub" bucket
+  slides_path      text,                     -- PDF or PowerPoint
+  notes_path       text,                     -- optional notes file (PDF / Word)
+  summary          text,                     -- summary notes typed/pasted in
+  meeting_at       timestamptz,
+  meeting_link     text,
+  meeting_location text,
+  created_at       timestamptz not null default now()
+);
+
+create index if not exists bookclub_books_month_idx on public.bookclub_books (month desc);
+
+-- ---------------------------------------------------------------------
+-- Public comments + ratings (no login: name + text, optional stars/GIF)
+-- ---------------------------------------------------------------------
+create table if not exists public.bookclub_comments (
+  id         uuid primary key default gen_random_uuid(),
+  book_id    uuid not null references public.bookclub_books (id) on delete cascade,
+  name       text not null check (char_length(btrim(name)) between 1 and 40),
+  body       text check (body is null or char_length(body) <= 2000),
+  rating     smallint check (rating is null or rating between 1 and 5),
+  gif_url    text check (gif_url is null or gif_url ~ '^https://media[0-9]*\.giphy\.com/'),
+  created_at timestamptz not null default now(),
+  -- a post needs at least one of: text, a rating, or a GIF
+  constraint bookclub_comments_not_empty check (
+    (body is not null and btrim(body) <> '') or rating is not null or gif_url is not null
+  )
+);
+
+create index if not exists bookclub_comments_book_idx on public.bookclub_comments (book_id, created_at);
+
+-- ---------------------------------------------------------------------
+-- Books on the wheel (each member's 1–2 picks)
+-- ---------------------------------------------------------------------
+create table if not exists public.bookclub_picks (
+  id         uuid primary key default gen_random_uuid(),
+  person     text not null,
+  title      text not null,
+  author     text,
+  created_at timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
+-- Row-level security
+-- ---------------------------------------------------------------------
+alter table public.bookclub_books    enable row level security;
+alter table public.bookclub_comments enable row level security;
+alter table public.bookclub_picks    enable row level security;
+
+drop policy if exists "bookclub books readable"   on public.bookclub_books;
+drop policy if exists "bookclub books admin"      on public.bookclub_books;
+drop policy if exists "bookclub comments readable" on public.bookclub_comments;
+drop policy if exists "bookclub comments insert"  on public.bookclub_comments;
+drop policy if exists "bookclub comments admin delete" on public.bookclub_comments;
+drop policy if exists "bookclub picks readable"   on public.bookclub_picks;
+drop policy if exists "bookclub picks admin"      on public.bookclub_picks;
+
+create policy "bookclub books readable" on public.bookclub_books
+  for select to anon, authenticated using (true);
+create policy "bookclub books admin" on public.bookclub_books
+  for all to authenticated using (public.bookclub_is_admin()) with check (public.bookclub_is_admin());
+
+create policy "bookclub comments readable" on public.bookclub_comments
+  for select to anon, authenticated using (true);
+create policy "bookclub comments insert" on public.bookclub_comments
+  for insert to anon, authenticated with check (true);
+create policy "bookclub comments admin delete" on public.bookclub_comments
+  for delete to authenticated using (public.bookclub_is_admin());
+
+create policy "bookclub picks readable" on public.bookclub_picks
+  for select to anon, authenticated using (true);
+create policy "bookclub picks admin" on public.bookclub_picks
+  for all to authenticated using (public.bookclub_is_admin()) with check (public.bookclub_is_admin());
+
+-- ---------------------------------------------------------------------
+-- Storage: public bucket for covers, slides and notes (anyone can view,
+-- only you can upload/replace/delete)
+-- ---------------------------------------------------------------------
+insert into storage.buckets (id, name, public)
+values ('bookclub', 'bookclub', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "bookclub files admin insert" on storage.objects;
+drop policy if exists "bookclub files admin update" on storage.objects;
+drop policy if exists "bookclub files admin delete" on storage.objects;
+
+create policy "bookclub files admin insert" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'bookclub' and public.bookclub_is_admin());
+create policy "bookclub files admin update" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'bookclub' and public.bookclub_is_admin());
+create policy "bookclub files admin delete" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'bookclub' and public.bookclub_is_admin());
+
+-- ---------------------------------------------------------------------
+-- Current books on the wheel (only added if the list is empty)
+-- ---------------------------------------------------------------------
+insert into public.bookclub_picks (person, title, author)
+select * from (values
+  ('Joe',      'Never Flinch',                        'Stephen King'),
+  ('Jaylin',   'Insomnia',                            'Sarah Pinborough'),
+  ('Shynice',  'The Three-Body Problem',              'Liu Cixin'),
+  ('Mr. Dave', '1929',                                'Andrew Ross Sorkin'),
+  ('Nico',     'Blood Meridian',                      'Cormac McCarthy'),
+  ('Brina',    'The Five People You Meet in Heaven',  'Mitch Albom')
+) as v(person, title, author)
+where not exists (select 1 from public.bookclub_picks);

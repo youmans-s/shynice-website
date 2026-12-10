@@ -1,0 +1,7 @@
+.bookclub {
+  font-family: var(--font-bookclub-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+.bookclub .font-display {
+  font-family: var(--font-bookclub-display), Georgia, 'Times New Roman', serif;
+}

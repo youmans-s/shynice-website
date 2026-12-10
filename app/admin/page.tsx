@@ -7,6 +7,7 @@ const cards = [
   { title: 'Apartments', href: '/admin/apartments', desc: 'Private shortlist with notes.' },
   { title: 'Outfits', href: '/admin/outfits', desc: 'Collages made from wishlist items.' },
   { title: 'Debt', href: '/admin/debts', desc: 'Balances, minimum payments, due dates.' },
+  { title: 'Book Club', href: '/admin/bookclub', desc: 'Monthly books, slides, notes, meetings, the wheel.' },
 ]
 
 export default async function AdminDashboardPage() {

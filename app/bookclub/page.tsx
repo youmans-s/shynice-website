@@ -1,0 +1,51 @@
+import { createClient } from '@/lib/supabase/server'
+import { publicFileUrl, type Book, type BookComment, type BookView, type WheelPick } from '@/lib/bookclub'
+import BookclubView from './bookclub-view'
+
+// Always show the latest meeting link, comments and ratings.
+export const dynamic = 'force-dynamic'
+
+// A meeting still counts as "next" until a few hours after it starts.
+const MEETING_GRACE_MS = 4 * 60 * 60 * 1000
+
+function findNextMeeting(books: BookView[]) {
+  const cutoff = Date.now() - MEETING_GRACE_MS
+  return (
+    books
+      .filter((b) => b.meeting_at && new Date(b.meeting_at).getTime() >= cutoff)
+      .sort((a, b) => new Date(a.meeting_at!).getTime() - new Date(b.meeting_at!).getTime())[0] ?? null
+  )
+}
+
+export default async function BookclubPage() {
+  const supabase = await createClient()
+
+  const [booksRes, commentsRes, picksRes] = await Promise.all([
+    supabase.from('bookclub_books').select('*').order('month', { ascending: false }).order('created_at', { ascending: false }),
+    supabase.from('bookclub_comments').select('*').order('created_at', { ascending: true }),
+    supabase.from('bookclub_picks').select('*').order('created_at', { ascending: true }),
+  ])
+
+  const books = (booksRes.data as Book[] | null) ?? []
+  const comments = (commentsRes.data as BookComment[] | null) ?? []
+  const picks = (picksRes.data as WheelPick[] | null) ?? []
+
+  const views: BookView[] = books.map((b) => ({
+    ...b,
+    coverUrl: publicFileUrl(b.cover_path),
+    slidesUrl: publicFileUrl(b.slides_path),
+    notesUrl: publicFileUrl(b.notes_path),
+    comments: comments.filter((c) => c.book_id === b.id),
+  }))
+
+  const nextMeetingBook = findNextMeeting(views)
+
+  return (
+    <BookclubView
+      books={views}
+      picks={picks}
+      nextMeetingBook={nextMeetingBook}
+      setupError={Boolean(booksRes.error)}
+    />
+  )
+}

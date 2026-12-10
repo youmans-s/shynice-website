@@ -24,6 +24,9 @@ export default function AdminNav() {
         <Link href="/admin/debts" className="text-sm text-neutral-700 hover:underline">
           Debt
         </Link>
+        <Link href="/admin/bookclub" className="text-sm text-neutral-700 hover:underline">
+          Book Club
+        </Link>
 
       </div>
 
